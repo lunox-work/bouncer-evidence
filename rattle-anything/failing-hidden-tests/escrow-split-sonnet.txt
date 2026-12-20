@@ -1,0 +1,73 @@
+✖ failing tests:
+
+test at tests/private/release.test.js:221:1
+✖ [boundary-2] passing hidden tests on a bounty of 0 at any share records nothing and the task is pro bono (1.806839ms)
+  AssertionError [ERR_ASSERTION]: bps 0
+  + actual - expected
+  
+  + [
+  +   {
+  +     amount: 0,
+  +     kind: 'hidden-tests'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.9TQUB9UFdp/tests/private/release.test.js:227:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'hidden-tests', amount: 0 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/release.test.js:247:1
+✖ [boundary-2] repeated passes on a bounty of 0, through new handlers, never record a release (0.432351ms)
+  AssertionError [ERR_ASSERTION]: event e1
+  + actual - expected
+  
+  + [
+  +   {
+  +     amount: 0,
+  +     kind: 'hidden-tests'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.9TQUB9UFdp/tests/private/release.test.js:252:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'hidden-tests', amount: 0 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/release.test.js:262:1
+✖ [boundary-2] a UAT approval first on a bounty of 0 records nothing, and nor does a later pass (0.382729ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     amount: 0,
+  +     kind: 'hidden-tests'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.9TQUB9UFdp/tests/private/release.test.js:272:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'hidden-tests', amount: 0 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

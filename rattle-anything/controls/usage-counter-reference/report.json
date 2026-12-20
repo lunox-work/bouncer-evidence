@@ -1,0 +1,142 @@
+[
+  {
+    "name": "UsageCounter scenario",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a task's totals are the exact sum of every report counted on that task",
+        "from": "UsageTotals doc: \"Exact summed totals of input tokens, output tokens and cost in micro-dollars\"; report doc: \"Adds `report` to its task's total\"",
+        "status": "held",
+        "inputs": 9029
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "a contributor's totals on a task are the exact sum of that contributor's reports on that task",
+        "from": "report doc: \"Adds `report` to its task's total and to its contributor's total on that task\"",
+        "status": "held",
+        "inputs": 9029
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "reports sent at the same time are all counted, none lost",
+        "from": "report doc: \"Reports may overlap\"",
+        "status": "held",
+        "inputs": 5483
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "once report resolves, the totals are already saved (a new counter sees them)",
+        "from": "report doc: \"Resolves only once the totals are saved.\"",
+        "status": "held",
+        "inputs": 9029
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "a new counter over the same store sees the totals already counted",
+        "from": "UsageCounter doc: \"A new counter over the same store sees the totals already counted.\"",
+        "status": "held",
+        "inputs": 9029
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "a task or contributor with no reports totals 0 for each",
+        "from": "UsageTotals doc: \"A task or contributor with no reports totals 0 for each.\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "a report on one task does not wait for a report on another task",
+        "from": "report doc: \"reports on different tasks do not wait for each other\"",
+        "status": "held",
+        "inputs": 3437
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 3.807,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2494666128
+  },
+  {
+    "name": "UsageCounter rejections",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a report with an empty id, or a negative, fractional or non-number count is rejected and changes no total",
+        "from": "report doc: \"Rejects with an error, changing no total, if the report has an empty task or contributor id, or a count that is negative, fractional or not a number.\"",
+        "status": "held",
+        "inputs": 3383
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "when the store's set rejects, report rejects with the store's error and counts nothing",
+        "from": "report doc: \"Rejects with the store's error, counting nothing, if the store's `set` rejects.\"",
+        "status": "held",
+        "inputs": 4464
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Is a count above the safe-integer range (1e20) accepted, and are totals still exact?",
+        "call": "UsageCounter rejections({\n  delays: [ 0 ],\n  steps: [ { k: 'seq', r: { taskId: 'u', contributorId: 'c', inputTokens: 100000000000000000000, outputTokens: 1, costMicroDollars: 1 }, fail…)",
+        "today": "gives [\"resolved\", \"task u now 100000000000000000000/1/1\"]"
+      },
+      {
+        "ask": "Is an infinite count accepted?",
+        "call": "UsageCounter rejections({\n  delays: [ 0 ],\n  steps: [ { k: 'bad', r: { taskId: 'u', contributorId: 'c', inputTokens: Infinity, outputTokens: 1, costMicroDollars: 1 } } ]\n})",
+        "today": "gives [\"rejected: inputTokens must be a whole number of at least 0, got Infinity\"]"
+      },
+      {
+        "ask": "Is a whitespace-only task id accepted?",
+        "call": "UsageCounter rejections({\n  delays: [ 0 ],\n  steps: [ { k: 'seq', r: { taskId: '  ', contributorId: 'c', inputTokens: 1, outputTokens: 1, costMicroDollars: 1 }, fail: false } ]\n})",
+        "today": "gives [\"resolved\", \"task    now 1/1/1\"]"
+      },
+      {
+        "ask": "Is a task id equal to its contributor id fine, and does a store that already holds junk under its keys matter? (task \"x\", contributor \"x\")",
+        "call": "UsageCounter rejections({\n  delays: [ 0 ],\n  steps: [ { k: 'seq', r: { taskId: 'x', contributorId: 'x', inputTokens: 2, outputTokens: 3, costMicroDollars: 4 }, fail: false } ]\n})",
+        "today": "gives [\"resolved\", \"task x now 2/3/4\"]"
+      },
+      {
+        "ask": "Is an all-zero report accepted and counted?",
+        "call": "UsageCounter rejections({\n  delays: [ 0 ],\n  steps: [ { k: 'seq', r: { taskId: 'z', contributorId: 'c', inputTokens: 0, outputTokens: 0, costMicroDollars: 0 }, fail: false } ]\n})",
+        "today": "gives [\"resolved\", \"task z now 0/0/0\"]"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 3.428,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2494666128
+  }
+]

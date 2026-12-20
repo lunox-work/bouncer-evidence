@@ -1,0 +1,124 @@
+[
+  {
+    "name": "parseFeature",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a valid file returns its feature name",
+        "from": "Feature doc: \"the feature's name, its background and its scenarios in file order\"",
+        "status": "held",
+        "inputs": 5279
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "scenarios come back in file order with their names, lines and tags",
+        "from": "ticket: \"Valid files return scenarios in order\"; Scenario doc: \"its name, its line, its tags\"",
+        "status": "held",
+        "inputs": 5279
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "each scenario's steps come back in order with keyword, text and line number",
+        "from": "Step doc: \"its keyword as written, its text after the keyword and one space, and its line\"",
+        "status": "held",
+        "inputs": 5279
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "doc strings and tables are attached to their step (lines with the quotes' indentation removed; rows trimmed)",
+        "from": "Step doc: \"docString: The doc string's lines, with the indentation of the opening quotes removed from each; null if none\"; \"table: ...each row's cells trimmed; null if none\"",
+        "status": "held",
+        "inputs": 5279
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "the background steps are returned apart from the scenarios; null when there is no Background",
+        "from": "Feature doc: \"The background's steps, not copied into the scenarios; null if there is no \\\"Background:\\\"\"",
+        "status": "held",
+        "inputs": 5279
+      },
+      {
+        "id": "rejects-1",
+        "kind": "rejects",
+        "says": "an invalid file throws a ParseError whose message includes \"line <n>\"",
+        "from": "ParseError doc: \"The message includes \\\"line <n>\\\"\"; parseFeature doc: \"Throws a ParseError at the offending line\"",
+        "status": "held",
+        "inputs": 4721
+      },
+      {
+        "id": "rejects-2",
+        "kind": "rejects",
+        "says": "the error names the line where the file goes wrong",
+        "from": "ticket: \"Invalid files report the line of the error\"; ParseError doc: \"Line number where the file goes wrong, counting from 1\"",
+        "status": "held",
+        "inputs": 3724
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 5279
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 5279
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Are blank lines and \"#\" comment lines allowed inside a scenario?",
+        "call": "parseFeature({ text: 'Feature: f\\n\\n# c\\n  Scenario: s\\n\\n  Given a\\n' })",
+        "today": "returns {\n  name: 'f',\n  background: null,\n  scenarios: [\n    { name: 's', line: 4, tags: [], steps: [ { keyword: 'Given', text: 'a', line: 6, docString: null, table: null } ] }\n  ]\n}"
+      },
+      {
+        "ask": "Is an empty file, or a Feature with no scenarios, an error?",
+        "call": "parseFeature({ text: '' })",
+        "today": "throws ParseError: Expected a \"Feature:\" line at line 1"
+      },
+      {
+        "ask": "Is a scenario with no steps valid?",
+        "call": "parseFeature({ text: 'Feature: f\\n  Scenario: s\\n' })",
+        "today": "returns { name: 'f', background: null, scenarios: [ { name: 's', line: 2, tags: [], steps: [] } ] }"
+      },
+      {
+        "ask": "Does a step's text keep trailing spaces?",
+        "call": "parseFeature({ text: 'Feature: f\\n  Scenario: s\\n    Given a  \\n' })",
+        "today": "returns {\n  name: 'f',\n  background: null,\n  scenarios: [\n    { name: 's', line: 2, tags: [], steps: [ { keyword: 'Given', text: 'a  ', line: 3, docString: null, table: null } ] }\n  ]\n}"
+      },
+      {
+        "ask": "Does a tag line with several tags on one line split into separate tags?",
+        "call": "parseFeature({ text: 'Feature: f\\n  @a @b\\n  Scenario: s\\n' })",
+        "today": "returns {\n  name: 'f',\n  background: null,\n  scenarios: [ { name: 's', line: 3, tags: [ '@a', '@b' ], steps: [] } ]\n}"
+      },
+      {
+        "ask": "Are tags before the Feature line kept anywhere, or an error?",
+        "call": "parseFeature({ text: '@top\\nFeature: f\\n' })",
+        "today": "throws ParseError: Expected a \"Feature:\" line before any other content at line 1"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.896,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492311831
+  }
+]

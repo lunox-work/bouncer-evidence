@@ -1,0 +1,106 @@
+[
+  {
+    "name": "parseFeature",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a valid file comes back as its feature name, background and scenarios (names, lines, tags, steps) in file order",
+        "from": "ticket: \"Valid files return scenarios in order\"; Feature and Scenario doc comments",
+        "status": "held",
+        "inputs": 3802
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "doc strings (indentation of the opening quotes removed) and table rows (cells trimmed) are returned on their step",
+        "from": "Step doc: \"The doc string's lines, with the indentation of the opening quotes removed from each\"; \"The rows of lines starting with \\\"|\\\", each row's cells trimmed\"",
+        "status": "held",
+        "inputs": 3038
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "background steps are kept apart from scenarios (null when there is no Background)",
+        "from": "Feature doc: \"The background's steps, not copied into the scenarios; null if there is no \\\"Background:\\\"\"",
+        "status": "held",
+        "inputs": 3802
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "tags from the tag lines before a scenario are returned as written",
+        "from": "Scenario doc: \"Tags from the tag lines before this scenario, each as written (for example \\\"@happy\\\")\"",
+        "status": "held",
+        "inputs": 2738
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "CRLF line endings give the same result",
+        "from": "parseFeature doc: \"whose lines end with \\\"\\\\n\\\" or \\\"\\\\r\\\\n\\\"\"",
+        "status": "held",
+        "inputs": 1840
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "an invalid file throws a ParseError naming the offending line (no Feature first, second Feature, step before any Background/Scenario, unrecognised line in a scenario, unclosed doc string at its opening line, Scenario Outline)",
+        "from": "parseFeature doc: \"Throws a ParseError at the offending line when the file has no \\\"Feature:\\\" line ...\"; ticket: \"Invalid files report the line of the error\"",
+        "status": "held",
+        "inputs": 6198
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "the error message includes \"line <n>\"",
+        "from": "ParseError doc: \"The message includes \\\"line <n>\\\"\"",
+        "status": "held",
+        "inputs": 6198
+      },
+      {
+        "id": "ensures-8",
+        "kind": "ensures",
+        "says": "a Scenario Outline error says it is not supported",
+        "from": "parseFeature doc: \"or uses \\\"Scenario Outline:\\\" (saying it is not supported)\"",
+        "status": "held",
+        "inputs": 1684
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Are blank lines and \"#\" comment lines allowed (before Feature:, between steps)?",
+        "call": "parseFeature({ raw: 'Feature: a\\n\\n# c\\nScenario: b\\n\\nGiven x\\n' })",
+        "today": "gives { got: { name: 'a', scenarios: 1, bg: null }, err: null }"
+      },
+      {
+        "ask": "What does an empty file do?",
+        "call": "parseFeature({ raw: '' })",
+        "today": "gives { got: null, err: { line: 1, msg: 'Missing \"Feature:\" line (line 1)' } }"
+      },
+      {
+        "ask": "Is a missing newline at the end of the last line allowed?",
+        "call": "parseFeature({ raw: 'Feature: a\\nScenario: b\\nGiven x' })",
+        "today": "gives { got: { name: 'a', scenarios: 1, bg: null }, err: null }"
+      },
+      {
+        "ask": "Can one step have both a doc string and a table?",
+        "call": "parseFeature({ raw: 'Feature: a\\nScenario: b\\nGiven x\\n  \"\"\"\\n  t\\n  \"\"\"\\n  | a |\\n' })",
+        "today": "gives { got: null, err: { line: 7, msg: 'Table without a step to attach to (line 7)' } }"
+      },
+      {
+        "ask": "What does a table row with an empty cell give?",
+        "call": "parseFeature({ raw: 'Feature: a\\nScenario: b\\nGiven x\\n  | a | |\\n' })",
+        "today": "gives { got: { name: 'a', scenarios: 1, bg: null }, err: null }"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.97,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492359535
+  }
+]

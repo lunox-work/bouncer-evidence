@@ -1,0 +1,260 @@
+[
+  {
+    "name": "bytes.parse",
+    "file": "node_modules/bytes/index.js",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a plain number is already bytes, so it comes back as the same number",
+        "from": "Readme.md, bytes.parse: \"If no unit is given, or `value` is a number, it is assumed the value is in bytes.\"",
+        "status": "held",
+        "inputs": 2848
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "digits with no unit are a count of bytes",
+        "from": "Readme.md, bytes.parse: \"If no unit is given, or `value` is a number, it is assumed the value is in bytes.\" and the example bytes.parse('1024') // 1024",
+        "status": "held",
+        "inputs": 2069
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "a number followed by a unit is that many units of 1024, and the unit name ignores case",
+        "from": "Readme.md, bytes.parse: \"The units are in powers of two, not ten. This means 1kb = 1024b according to this parser.\" and \"case-insensitive\"",
+        "status": "held",
+        "inputs": 3076
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "text that is not a size gives null, it does not throw",
+        "from": "Readme.md, bytes.parse: \"Return null upon error.\"",
+        "status": "broke",
+        "after": 34,
+        "counterexample": "bytes.parse(\"1XB\") returned 1",
+        "args": [
+          "\"1XB\""
+        ]
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Does parse accept a space between the number and the unit, the way format writes it with unitSeparator ('1 KB')?",
+        "call": "bytes.parse(\"1 KB\")",
+        "today": "returns 1024"
+      },
+      {
+        "ask": "What does a fraction like 1.5KB give: 1536, or something else?",
+        "call": "bytes.parse(\"1.5KB\")",
+        "today": "returns 1536"
+      },
+      {
+        "ask": "Is a negative size like -1KB a valid input?",
+        "call": "bytes.parse(\"-1KB\")",
+        "today": "returns -1024"
+      },
+      {
+        "ask": "Is a byte count above 2^53 (about 8 PB) exact, or does parse round it?",
+        "call": "bytes.parse(\"9007199254740993\")",
+        "today": "returns 9007199254740992"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.06,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2494774351
+  },
+  {
+    "name": "bytes.format",
+    "file": "node_modules/bytes/index.js",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a negative value keeps its minus sign",
+        "from": "Readme.md, bytes.format: \"If the value is negative, it is kept as such.\"",
+        "status": "held",
+        "inputs": 2434
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "a fraction of a byte is rounded, so formatting it gives what formatting the rounded whole number gives",
+        "from": "Readme.md, bytes.format: \"If it is a float, it is rounded.\"",
+        "status": "broke",
+        "after": 28,
+        "counterexample": "bytes.format(0.5, undefined) returned \"0.5B\"",
+        "args": [
+          "0.5",
+          "undefined"
+        ]
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "the number has at most decimalPlaces digits after the point (2 by default)",
+        "from": "Readme.md, bytes.format option decimalPlaces: \"Maximum number of decimal places to include in output. Default value to `2`.\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "with fixedDecimals on, a value in the KB range shows exactly 2 decimals",
+        "from": "Readme.md, bytes.format option fixedDecimals: \"Whether to always display the maximum number of decimal places. Default value to `false`\"",
+        "status": "held",
+        "inputs": 15
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "with unit KB, the number is the value in KB, to 2 decimals",
+        "from": "Readme.md, bytes.format option unit: \"The unit in which the result will be returned (B/KB/MB/GB/TB).\" and decimalPlaces default 2",
+        "status": "held",
+        "inputs": 1107
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "unitSeparator sits between the number and the unit, and nothing else changes",
+        "from": "Readme.md, bytes.format option unitSeparator: \"Separator to use between number and unit.\" and example bytes.format(1024, {unitSeparator: ' '}) // '1 KB'",
+        "status": "held",
+        "inputs": 1174
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "thousandsSeparator only adds separators, and nothing else changes",
+        "from": "Readme.md, bytes.format option thousandsSeparator: \"Example of values: ' ', ',' and '.'...\" and example bytes.format(1000, {thousandsSeparator: ' '}) // '1 000B'",
+        "status": "held",
+        "inputs": 1117
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "What does format give for NaN, or for Infinity?",
+        "call": "bytes.format(NaN)",
+        "today": "returns null"
+      },
+      {
+        "ask": "Does format then parse give the same number back (format(1500), then parse)?",
+        "call": "bytes.format(1500)",
+        "today": "returns \"1.46KB\""
+      },
+      {
+        "ask": "The unit list says B to TB: what does unit \"PB\" give?",
+        "call": "bytes.format(1125899906842624, { unit: 'PB' })",
+        "today": "returns \"1PB\""
+      },
+      {
+        "ask": "With fixedDecimals on, does a plain byte count show decimals too (1000.00B), or only KB and up?",
+        "call": "bytes.format(1000, { fixedDecimals: true })",
+        "today": "returns \"1000.00B\""
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.078,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2494774351
+  },
+  {
+    "name": "bytes",
+    "file": "node_modules/bytes/index.js",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a number gives what format gives, and text gives what parse gives",
+        "from": "Readme.md, bytes: \"Default export function. Delegates to either `bytes.format` or `bytes.parse` based on the type of `value`.\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "What does bytes give for a value that is neither a number nor text, like null?",
+        "call": "bytes(null)",
+        "today": "returns null"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.044,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2494774351
+  }
+]

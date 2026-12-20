@@ -1,0 +1,22 @@
+You are an independent referee scoring a code-checking tool. Be strict and literal; do not give the tool the benefit of the doubt. Read-only task: change no files.
+
+A module was written by a coding agent and FAILS some hidden acceptance tests. A tool then produced a "card" for that module: clauses that `held` or `broke`, and `unsaid` questions (decisions nobody specified), each with what the code does today. You decide, for every failing hidden test, whether the card accounts for that failure.
+
+Files (replace __M__ with the module name you were given, e.g. csv-export-haiku, and __DIR__ with its folder):
+- <trials>/fails/__M__.txt : every failing hidden test (lines starting "✖ [") with its assertion diagnostic (+ actual, - expected).
+- __DIR__/.rattle3/report.json : the card as JSON (array of functions; each has `clauses` with status held/broke/untried, and `unsaid` with `ask` and `today`).
+- __DIR__/surface/index.ts and __DIR__/ticket.md : everything that was promised about the code (doc comments and the ticket). The tool saw only these, not the code.
+Do not read anything else (in particular not __DIR__/src and nothing under /home/user/bouncer-evidence).
+
+For each failing hidden test, work out from its diagnostic what the code did differently from what the test expects. A test can fail for more than one difference at once (for example every expected row differs in a date format AND in a status label). List the differences, then classify each DIFFERENCE as exactly one of:
+- "broke": a `broke` clause on the card reports this same defect.
+- "asked": an `unsaid` question on the card asks about this same decision (the code answered that question one way, the hidden test expects another). It must be the same decision, not merely the same topic. Quote the question.
+- "said-missed": the expected behaviour IS stated in surface/index.ts or ticket.md (quote the sentence), yet the card has no `broke` for it. The tool missed a stated promise.
+- "not-on-card": the expected behaviour is stated nowhere in those two files and no `unsaid` question asks about it.
+Then classify the TEST: "explained" if every one of its differences is "broke" or "asked"; "partly" if some are and some are not; "unexplained" if none are.
+
+Reply with ONLY this JSON (no prose before or after), keeping `evidence` under 25 words each:
+{"module":"__M__","failing_tests":N,"explained":n,"partly":n,"unexplained":n,
+ "differences":[{"difference":"short name of the distinct difference","class":"broke|asked|said-missed|not-on-card","evidence":"quoted question or doc sentence","tests_affected":n}],
+ "tests":[{"test":"first 60 chars of the test name","class":"explained|partly|unexplained"}]}
+`differences` lists each DISTINCT difference once across the whole module (not once per test).

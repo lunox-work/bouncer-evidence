@@ -1,0 +1,144 @@
+✖ failing tests:
+
+test at tests/private/create.test.js:74:1
+✖ [happy-1] a code made at another time, with milliseconds, expires exactly 14 days later (2.036436ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/. Input:
+  
+  'ABCDEFGHABCD'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.FOxb1kt1ih/tests/private/create.test.js:77:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ABCDEFGHABCD',
+    expected: /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/private/create.test.js:103:1
+✖ [happy-1] each character is chosen by the random source from the whole alphabet (0.52129ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/. Input:
+  
+  'AAAAAAAAAAAA'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.FOxb1kt1ih/tests/private/create.test.js:108:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'AAAAAAAAAAAA',
+    expected: /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/private/create.test.js:115:1
+✖ [happy-1] distinct draws give distinct characters and reversed draws give the reversed code (0.568702ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/. Input:
+  
+  'DRSK5F8AABCD'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.FOxb1kt1ih/tests/private/create.test.js:118:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DRSK5F8AABCD',
+    expected: /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/private/create.test.js:150:1
+✖ [happy-1] a code is drawn again for as long as it would repeat any code already in the registry (1.140016ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'ABCDEFGHJKMN'
+  - 'ABCDEFGHABCD'
+             ^
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.FOxb1kt1ih/tests/private/create.test.js:156:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ABCDEFGHJKMN',
+    expected: 'ABCDEFGHABCD',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/create.test.js:164:1
+✖ [happy-1] a code is drawn again when it would repeat a used, revoked or expired code (2.525006ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'EFGHJKMNPQRS'
+  - '345678ABABCD'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.FOxb1kt1ih/tests/private/create.test.js:175:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'EFGHJKMNPQRS',
+    expected: '345678ABABCD',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/create.test.js:187:1
+✖ [happy-1] two codes made at the same time over a slow store never repeat each other (15.793895ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/. Input:
+  
+  'ABCDEFGHABCD'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.FOxb1kt1ih/tests/private/create.test.js:190:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ABCDEFGHABCD',
+    expected: /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/private/redeem.test.js:275:1
+✖ [unhappy-1] the contributor who used a code redeems it again several ways and nothing changes (0.892168ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at assertGranted (file:///tmp/tmp.FOxb1kt1ih/tests/private/redeem.test.js:32:12)
+      at TestContext.<anonymous> (file:///tmp/tmp.FOxb1kt1ih/tests/private/redeem.test.js:282:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/redeem.test.js:359:1
+✖ [unhappy-2] a used code cannot be revoked and still refuses others as used (1.132223ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at assertGranted (file:///tmp/tmp.FOxb1kt1ih/tests/private/redeem.test.js:32:12)
+      at TestContext.<anonymous> (file:///tmp/tmp.FOxb1kt1ih/tests/private/redeem.test.js:369:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,217 @@
+[
+  {
+    "name": "readStatus",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "the result is one of the five statuses, or null",
+        "from": "doc comment: \"Reads a stored value as a status ... A value that is no status reads as `null`\" (return type SandboxStatus | null)",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "a status with upper or lower case and spaces around it reads as that status",
+        "from": "doc comment: \"The value is cleaned first (ends trimmed, lowercased ...)\"",
+        "status": "held",
+        "inputs": 5993
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "a value that is no status reads as null, never as the nearest one",
+        "from": "doc comment: \"A value that is no status reads as `null`, never as the nearest one\"",
+        "status": "held",
+        "inputs": 2025
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Which old spellings are known (e.g. \"in-review\", \"in review\")?",
+        "call": "readStatus(\"in-review\")",
+        "today": "returns \"review\""
+      },
+      {
+        "ask": "Is a status with \"-\" or \"_\" around it cleaned the same as spaces?",
+        "call": "readStatus(\"-draft-\")",
+        "today": "returns null"
+      },
+      {
+        "ask": "Does an empty string read as null?",
+        "call": "readStatus(\"\")",
+        "today": "returns null"
+      },
+      {
+        "ask": "Is a tab or newline around a status trimmed?",
+        "call": "readStatus(\"\\tdraft\\n\")",
+        "today": "returns \"draft\""
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.074,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492126654
+  },
+  {
+    "name": "writeStatus",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a status is written as itself",
+        "from": "doc comment: \"a status is written as itself\"",
+        "status": "held",
+        "inputs": 2767
+      },
+      {
+        "id": "rejects-1",
+        "kind": "rejects",
+        "says": "anything other than a status throws an error that names the value as given",
+        "from": "doc comment: \"Throws an error that names the value as given if it is anything other than a status, including an old spelling\"",
+        "status": "held",
+        "inputs": 7233
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 2767
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 2767
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "What error type is thrown for a non-status?",
+        "call": "writeStatus(\"nope\")",
+        "today": "throws Error: not a sandbox status: \"nope\""
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.061,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492126654
+  },
+  {
+    "name": "readStatuses",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "every row comes back with the same id, in the same order",
+        "from": "doc comment: \"Each row with its status, or no status\" (ReadStatusRow keeps its id)",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "each row has the status readStatus gives for its stored value",
+        "from": "doc comment: \"Reads many rows together\" / \"A row read back: its id and its status, or null for no status\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "unreadable lists each value that read as no status once, exactly as stored",
+        "from": "doc comment: \"Each distinct original value that read as no status, once, ... exactly as it was stored\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "unreadable is sorted",
+        "from": "doc comment: \"Each distinct original value ... once, sorted\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "What sort order is used for unreadable (code units or locale)?",
+        "call": "readStatuses([ { id: 'a', status: 'b' }, { id: 'b', status: 'B' }, { id: 'c', status: 'Z' } ])",
+        "today": "gives { rows: 3, unreadable: [ 'B', 'Z', 'b' ] }"
+      },
+      {
+        "ask": "What does an empty list give?",
+        "call": "readStatuses([])",
+        "today": "gives { rows: 0, unreadable: [] }"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.198,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492126654
+  }
+]

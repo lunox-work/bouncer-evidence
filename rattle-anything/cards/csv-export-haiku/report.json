@@ -1,0 +1,93 @@
+[
+  {
+    "name": "buildRequisitionsCsv",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "the text starts with a byte order mark, then the header row",
+        "from": "doc comment: \"a UTF-8 byte order mark, the header row \\\"Requisition ID,Title,Status,Openings,Filled,Created\\\"\"",
+        "status": "held",
+        "inputs": 7895
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "every row, header included, ends with \\r\\n, and there is one row per requisition",
+        "from": "doc comment: \"one row per requisition ... every row ending with \\\"\\r\\n\\\"\"",
+        "status": "held",
+        "inputs": 7895
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "rows come in order of creation time, then id",
+        "from": "doc comment: \"in order of creation time, then id\"",
+        "status": "held",
+        "inputs": 7895
+      },
+      {
+        "id": "rejects-1",
+        "kind": "rejects",
+        "says": "throws an Error naming the id when a requisition is invalid (unknown status, bad openings or filled, filled over openings, invalid creation time)",
+        "from": "doc comment: \"Throws an Error naming the requisition's id when a requisition has an unknown status, openings or filled that is not a whole number of at least 0, filled greater than openings, or an invalid creation time\"",
+        "status": "held",
+        "inputs": 2105
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 7895
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 7895
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "How are titles with commas, quotes or line breaks written?",
+        "call": "buildRequisitionsCsv([ { id: 'a1', title: 'a,\"b\"\\nc', status: 'open', openings: 1, filled: 0, createdAt: 2024-01-01T00:00:00.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\na1,\\\"a,\\\"\\\"b\\\"\\\"\\nc\\\",open,1,0,2024-01-01T00:00:00.000Z\\r\\n\""
+      },
+      {
+        "ask": "What format is the Created column?",
+        "call": "buildRequisitionsCsv([ { id: 'a1', title: 't', status: 'open', openings: 1, filled: 0, createdAt: 2024-01-01T13:05:09.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\na1,t,open,1,0,2024-01-01T13:05:09.000Z\\r\\n\""
+      },
+      {
+        "ask": "Is the status printed as the raw value (on_hold) or as a label?",
+        "call": "buildRequisitionsCsv([ { id: 'a1', title: 't', status: 'on_hold', openings: 1, filled: 0, createdAt: 2024-01-01T00:00:00.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\na1,t,on_hold,1,0,2024-01-01T00:00:00.000Z\\r\\n\""
+      },
+      {
+        "ask": "Is id order plain code-unit order or locale order (B vs a)?",
+        "call": "buildRequisitionsCsv([ { id: 'a', title: 't', status: 'open', openings: 1, filled: 0, createdAt: 2024-01-01T00:00:00.000Z }, { id: 'B', title: 't', status: 'open', openings: 1, fill…)",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\nB,t,open,1,0,2024-01-01T00:00:00.000Z\\r\\na,t,open,1,0,2024-01-01T00:00:00.000Z\\r\\n\""
+      },
+      {
+        "ask": "What happens with an empty list: header only?",
+        "call": "buildRequisitionsCsv([])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\n\""
+      },
+      {
+        "ask": "Are titles starting with = + - @ guarded against spreadsheet formula injection?",
+        "call": "buildRequisitionsCsv([ { id: 'a1', title: '=1+1', status: 'open', openings: 1, filled: 0, createdAt: 2024-01-01T00:00:00.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\na1,=1+1,open,1,0,2024-01-01T00:00:00.000Z\\r\\n\""
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.313,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492118198
+  }
+]

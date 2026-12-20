@@ -1,0 +1,135 @@
+[
+  {
+    "name": "UsageCounter scenario",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "task totals and contributor totals equal the exact sum of the valid reports (large counts included)",
+        "from": "UsageTotals doc: \"Exact summed totals of input tokens, output tokens and cost in micro-dollars. A task or contributor with no reports totals 0 for each.\"; report doc: \"Adds `report` to its task's total and to its contributor's total on that task.\"",
+        "status": "held",
+        "inputs": 832
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "a new counter over the same store sees the totals already counted",
+        "from": "class doc: \"A new counter over the same store sees the totals already counted.\"",
+        "status": "held",
+        "inputs": 832
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "a report with an empty id or a negative, fractional or non-number count is rejected with an error",
+        "from": "report doc: \"Rejects with an error, changing no total, if the report has an empty task or contributor id, or a count that is negative, fractional or not a number.\"",
+        "status": "held",
+        "inputs": 832
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "a valid report resolves when the store works",
+        "from": "report doc: \"Resolves only once the totals are saved.\"",
+        "status": "held",
+        "inputs": 425
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "when the store's set rejects, report rejects with the store's own error and counts nothing",
+        "from": "report doc: \"Rejects with the store's error, counting nothing, if the store's `set` rejects.\"",
+        "status": "held",
+        "inputs": 160
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 832
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Is an infinite count (Infinity) a valid count, or rejected?",
+        "call": "UsageCounter scenario({ steps: [ { taskId: 't1', contributorId: 'c1', inputTokens: Infinity, outputTokens: 0, costMicroDollars: 0, delay: 0, failStore: false } ], concurrent: false })",
+        "today": "gives \"totals matched\""
+      }
+    ],
+    "inputs": 832,
+    "skipped": 0,
+    "seconds": 42.294,
+    "cut": true,
+    "questionsOnly": false,
+    "seed": 2495046222
+  },
+  {
+    "name": "UsageCounter independence",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "reports on one task finish while another task's save is still stuck",
+        "from": "report doc: \"reports on different tasks do not wait for each other.\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.227,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2495046222
+  },
+  {
+    "name": "UsageCounter overlapping reports",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "overlapping reports on the same task and contributor are all counted, none lost",
+        "from": "report doc: \"Reports may overlap\"; \"Adds `report` to its task's total and to its contributor's total on that task.\"",
+        "status": "held",
+        "inputs": 1152
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "what a new counter over the same store sees matches too",
+        "from": "class doc: \"A new counter over the same store sees the totals already counted.\"",
+        "status": "held",
+        "inputs": 1152
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 1152
+      }
+    ],
+    "unsaid": [],
+    "inputs": 1152,
+    "skipped": 0,
+    "seconds": 40.772,
+    "cut": true,
+    "questionsOnly": false,
+    "seed": 2495046222
+  }
+]

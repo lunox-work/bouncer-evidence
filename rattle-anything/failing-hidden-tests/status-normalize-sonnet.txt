@@ -1,0 +1,1600 @@
+✖ failing tests:
+
+test at tests/private/read-status.test.js:39:1
+✖ [happy-2] other old spellings with capitals, dashes and underscores read as their status (0.909176ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'review'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.036RCXTHQI/tests/private/read-status.test.js:40:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'review',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/read-status.test.js:52:1
+✖ [happy-2] every known old spelling in upper case, padded or with other separators reads as its status (0.307416ms)
+  AssertionError [ERR_ASSERTION]: under review
+  
+  null !== 'review'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.036RCXTHQI/tests/private/read-status.test.js:54:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'review',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/read-status.test.js:62:1
+✖ [happy-2] long and mixed separator runs between words count as one space (0.148053ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'review'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.036RCXTHQI/tests/private/read-status.test.js:64:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'review',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/read-statuses.test.js:12:1
+✖ [happy-4] a table of every status and old spelling reads each row and lists only the unreadable (4.238595ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      {
+        id: '00000',
+        status: 'draft'
+      },
+  ...
+        id: '00006',
+  +     status: null
+  -     status: 'review'
+      },
+      {
+        id: '00007',
+  +     status: null
+  -     status: 'review'
+      },
+      {
+        id: '00008',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00009',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00010',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00011',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00012',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00013',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00014',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00015',
+        status: null
+      },
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.036RCXTHQI/tests/private/read-statuses.test.js:36:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: '00000', status: 'draft' }, { id: '00001', status: 'review' }, { id: '00002', status: 'published' }, { id: '00003', status: 'claimed' }, { id: '00004', status: 'merged' }, { id: '00005', status: 'review' }, { id: '00006', status: null }, { id: '00007', status: null }, { id: '00008', status: null }, { id: '00009', status: null }, { id: '00010', status: null }, { id: '00011', sta
+    expected: [ { id: '00000', status: 'draft' }, { id: '00001', status: 'review' }, { id: '00002', status: 'published' }, { id: '00003', status: 'claimed' }, { id: '00004', status: 'merged' }, { id: '00005', status: 'review' }, { id: '00006', status: 'review' }, { id: '00007', status: 'review' }, { id: '00008', status: 'published' }, { id: '00009', status: 'published' }, { id: '00010', status: 'c
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/read-statuses.test.js:113:1
+✖ [happy-4] many rows that all read as statuses list nothing unreadable (82.446644ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      {
+        id: '00000',
+        status: 'draft'
+      },
+  ...
+        id: '00002',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00003',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00004',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00005',
+        status: 'draft'
+      },
+  ...
+        id: '00007',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00008',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00009',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00010',
+        status: 'draft'
+      },
+  ...
+        id: '00012',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00013',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00014',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00015',
+        status: 'draft'
+      },
+  ...
+        id: '00017',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00018',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00019',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00020',
+        status: 'draft'
+      },
+  ...
+        id: '00022',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00023',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00024',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00025',
+        status: 'draft'
+      },
+  ...
+        id: '00027',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00028',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00029',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00030',
+        status: 'draft'
+      },
+  ...
+        id: '00032',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00033',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00034',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00035',
+        status: 'draft'
+      },
+  ...
+        id: '00037',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00038',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00039',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00040',
+        status: 'draft'
+      },
+  ...
+        id: '00042',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00043',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00044',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00045',
+        status: 'draft'
+      },
+  ...
+        id: '00047',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00048',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00049',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00050',
+        status: 'draft'
+      },
+  ...
+        id: '00052',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00053',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00054',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00055',
+        status: 'draft'
+      },
+  ...
+        id: '00057',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00058',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00059',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00060',
+        status: 'draft'
+      },
+  ...
+        id: '00062',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00063',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00064',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00065',
+        status: 'draft'
+      },
+  ...
+        id: '00067',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00068',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00069',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00070',
+        status: 'draft'
+      },
+  ...
+        id: '00072',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00073',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00074',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00075',
+        status: 'draft'
+      },
+  ...
+        id: '00077',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00078',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00079',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00080',
+        status: 'draft'
+      },
+  ...
+        id: '00082',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00083',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00084',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00085',
+        status: 'draft'
+      },
+  ...
+        id: '00087',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00088',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00089',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00090',
+        status: 'draft'
+      },
+  ...
+        id: '00092',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00093',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00094',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00095',
+        status: 'draft'
+      },
+  ...
+        id: '00097',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00098',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00099',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00100',
+        status: 'draft'
+      },
+  ...
+        id: '00102',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00103',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00104',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00105',
+        status: 'draft'
+      },
+  ...
+        id: '00107',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00108',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00109',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00110',
+        status: 'draft'
+      },
+  ...
+        id: '00112',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00113',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00114',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00115',
+        status: 'draft'
+      },
+  ...
+        id: '00117',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00118',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00119',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00120',
+        status: 'draft'
+      },
+  ...
+        id: '00122',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00123',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00124',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00125',
+        status: 'draft'
+      },
+  ...
+        id: '00127',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00128',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00129',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00130',
+        status: 'draft'
+      },
+  ...
+        id: '00132',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00133',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00134',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00135',
+        status: 'draft'
+      },
+  ...
+        id: '00137',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00138',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00139',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00140',
+        status: 'draft'
+      },
+  ...
+        id: '00142',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00143',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00144',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00145',
+        status: 'draft'
+      },
+  ...
+        id: '00147',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00148',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00149',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00150',
+        status: 'draft'
+      },
+  ...
+        id: '00152',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00153',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00154',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00155',
+        status: 'draft'
+      },
+  ...
+        id: '00157',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00158',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00159',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00160',
+        status: 'draft'
+      },
+  ...
+        id: '00162',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00163',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00164',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00165',
+        status: 'draft'
+      },
+  ...
+        id: '00167',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00168',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00169',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00170',
+        status: 'draft'
+      },
+  ...
+        id: '00172',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00173',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00174',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00175',
+        status: 'draft'
+      },
+  ...
+        id: '00177',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00178',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00179',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00180',
+        status: 'draft'
+      },
+  ...
+        id: '00182',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00183',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00184',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00185',
+        status: 'draft'
+      },
+  ...
+        id: '00187',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00188',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00189',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00190',
+        status: 'draft'
+      },
+  ...
+        id: '00192',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00193',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00194',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00195',
+        status: 'draft'
+      },
+  ...
+        id: '00197',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00198',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00199',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00200',
+        status: 'draft'
+      },
+  ...
+        id: '00202',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00203',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00204',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00205',
+        status: 'draft'
+      },
+  ...
+        id: '00207',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00208',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00209',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00210',
+        status: 'draft'
+      },
+  ...
+        id: '00212',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00213',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00214',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00215',
+        status: 'draft'
+      },
+  ...
+        id: '00217',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00218',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00219',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00220',
+        status: 'draft'
+      },
+  ...
+        id: '00222',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00223',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00224',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00225',
+        status: 'draft'
+      },
+  ...
+        id: '00227',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00228',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00229',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00230',
+        status: 'draft'
+      },
+  ...
+        id: '00232',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00233',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00234',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00235',
+        status: 'draft'
+      },
+  ...
+        id: '00237',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00238',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00239',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00240',
+        status: 'draft'
+      },
+  ...
+        id: '00242',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00243',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00244',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00245',
+        status: 'draft'
+      },
+  ...
+        id: '00247',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00248',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00249',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00250',
+        status: 'draft'
+      },
+  ...
+        id: '00252',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00253',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00254',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00255',
+        status: 'draft'
+      },
+  ...
+        id: '00257',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00258',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00259',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00260',
+        status: 'draft'
+      },
+  ...
+        id: '00262',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00263',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00264',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00265',
+        status: 'draft'
+      },
+  ...
+        id: '00267',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00268',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00269',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00270',
+        status: 'draft'
+      },
+  ...
+        id: '00272',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00273',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00274',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00275',
+        status: 'draft'
+      },
+  ...
+        id: '00277',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00278',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00279',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00280',
+        status: 'draft'
+      },
+  ...
+        id: '00282',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00283',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00284',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00285',
+        status: 'draft'
+      },
+  ...
+        id: '00287',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00288',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00289',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00290',
+        status: 'draft'
+      },
+  ...
+        id: '00292',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00293',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00294',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00295',
+        status: 'draft'
+      },
+  ...
+        id: '00297',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00298',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00299',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00300',
+        status: 'draft'
+      },
+  ...
+        id: '00302',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00303',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00304',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00305',
+        status: 'draft'
+      },
+  ...
+        id: '00307',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00308',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00309',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00310',
+        status: 'draft'
+      },
+  ...
+        id: '00312',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00313',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00314',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00315',
+        status: 'draft'
+      },
+  ...
+        id: '00317',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00318',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00319',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00320',
+        status: 'draft'
+      },
+  ...
+        id: '00322',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00323',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00324',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00325',
+        status: 'draft'
+      },
+  ...
+        id: '00327',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00328',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00329',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00330',
+        status: 'draft'
+      },
+  ...
+        id: '00332',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00333',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00334',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00335',
+        status: 'draft'
+      },
+  ...
+        id: '00337',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00338',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00339',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00340',
+        status: 'draft'
+      },
+  ...
+        id: '00342',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00343',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00344',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00345',
+        status: 'draft'
+      },
+  ...
+        id: '00347',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00348',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00349',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00350',
+        status: 'draft'
+      },
+  ...
+        id: '00352',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00353',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00354',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00355',
+        status: 'draft'
+      },
+  ...
+        id: '00357',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00358',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00359',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00360',
+        status: 'draft'
+      },
+  ...
+        id: '00362',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00363',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00364',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00365',
+        status: 'draft'
+      },
+  ...
+        id: '00367',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00368',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00369',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00370',
+        status: 'draft'
+      },
+  ...
+        id: '00372',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00373',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00374',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00375',
+        status: 'draft'
+      },
+  ...
+        id: '00377',
+  +     status: null
+  -     status: 'published'
+      },
+      {
+        id: '00378',
+  +     status: null
+  -     status: 'claimed'
+      },
+      {
+        id: '00379',
+  +     status: null
+  -     status: 'merged'
+      },
+      {
+        id: '00380',
+        status: 'draft'
+      },
+  ...
+        id: '00382',
+  +     status: null
+  -     status: 'published'
+      },
+      {

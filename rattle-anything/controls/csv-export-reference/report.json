@@ -1,0 +1,124 @@
+[
+  {
+    "name": "buildRequisitionsCsv",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "the text starts with a UTF-8 byte order mark",
+        "from": "doc comment: \"Builds the requisitions CSV: a UTF-8 byte order mark, the header row ...\"",
+        "status": "held",
+        "inputs": 6623
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "right after the byte order mark comes the header row \"Requisition ID,Title,Status,Openings,Filled,Created\"",
+        "from": "doc comment: \"the header row \\\"Requisition ID,Title,Status,Openings,Filled,Created\\\"\"",
+        "status": "held",
+        "inputs": 6623
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "every row ends with \\r\\n, so the text ends with \\r\\n",
+        "from": "doc comment: \"every row ending with \\\"\\\\r\\\\n\\\"\"",
+        "status": "held",
+        "inputs": 6623
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "there is one row for each requisition, after the header",
+        "from": "doc comment: \"then one row per requisition\"",
+        "status": "held",
+        "inputs": 6623
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "rows come in order of creation time, then id",
+        "from": "doc comment: \"one row per requisition in order of creation time, then id\"",
+        "status": "held",
+        "inputs": 6623
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "a requisition with no title (absent or null) has an empty title field; a plain title is written as is",
+        "from": "Requisition.title doc: \"a missing title (absent or null) is an empty field\"",
+        "status": "held",
+        "inputs": 6623
+      },
+      {
+        "id": "rejects-1",
+        "kind": "rejects",
+        "says": "throws an Error that names the requisition id when a requisition has an unknown status, bad openings or filled, filled above openings, or an invalid creation time",
+        "from": "doc comment: \"Throws an Error naming the requisition's id when a requisition has an unknown status, openings or filled that is not a whole number of at least 0, filled greater than openings, or an invalid creation time.\"",
+        "status": "held",
+        "inputs": 3377
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 6623
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 6623
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Are titles with a comma, quote or line break wrapped in quotes?",
+        "call": "buildRequisitionsCsv([ { id: 'R01', title: 'a,\"b\"\\nc', status: 'open', openings: 1, filled: 0, createdAt: 1970-01-01T00:00:00.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\nR01,\\\"a,\\\"\\\"b\\\"\\\"\\nc\\\",Open,1,0,1970-01-01\\r\\n\""
+      },
+      {
+        "ask": "Is a title that starts with = + - or @ changed so spreadsheets do not run it as a formula?",
+        "call": "buildRequisitionsCsv([ { id: 'R01', title: '=1+1', status: 'open', openings: 1, filled: 0, createdAt: 1970-01-01T00:00:00.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\nR01,'=1+1,Open,1,0,1970-01-01\\r\\n\""
+      },
+      {
+        "ask": "Are two requisitions with the same id allowed?",
+        "call": "buildRequisitionsCsv([ { id: 'R01', status: 'open', openings: 1, filled: 0, createdAt: 1970-01-01T00:00:00.000Z }, { id: 'R01', status: 'filled', openings: 1, filled: 1, createdAt: …)",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\nR01,,Open,1,0,1970-01-01\\r\\nR01,,Filled,1,1,1970-01-01\\r\\n\""
+      },
+      {
+        "ask": "How is the creation time written (format and time zone)?",
+        "call": "buildRequisitionsCsv([ { id: 'R01', status: 'open', openings: 1, filled: 0, createdAt: 2023-11-14T22:13:20.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\nR01,,Open,1,0,2023-11-14\\r\\n\""
+      },
+      {
+        "ask": "Is the status written as the stored value (on_hold) or as a label?",
+        "call": "buildRequisitionsCsv([ { id: 'R01', status: 'on_hold', openings: 1, filled: 0, createdAt: 1970-01-01T00:00:00.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\nR01,,On hold,1,0,1970-01-01\\r\\n\""
+      },
+      {
+        "ask": "Is an id with a comma or quote quoted?",
+        "call": "buildRequisitionsCsv([ { id: 'a,b', status: 'open', openings: 1, filled: 0, createdAt: 1970-01-01T00:00:00.000Z } ])",
+        "today": "returns \"\\ufeffRequisition ID,Title,Status,Openings,Filled,Created\\r\\n\\\"a,b\\\",,Open,1,0,1970-01-01\\r\\n\""
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.356,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492316424
+  }
+]

@@ -1,0 +1,180 @@
+[
+  {
+    "name": "splitBounty",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "the two amounts add up to the bounty exactly",
+        "from": "BountySplit doc: \"they always add up to the bounty\"; splitBounty doc: \"exact for any bounty up to Number.MAX_SAFE_INTEGER\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "the hidden-test amount is the share of the bounty, rounded down",
+        "from": "splitBounty doc: \"the hidden-test release (the share, rounded down)\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "both amounts are whole numbers, never negative",
+        "from": "Release doc: \"The amount released, in whole minor units\"; BountySplit doc: \"The UAT release: the rest of the bounty\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "What happens for a share above 10000 basis points or a negative share?",
+        "call": "splitBounty(1000, 10001)",
+        "today": "throws RangeError: hidden-test share must be whole basis points from 0 to 10000, got 10001"
+      },
+      {
+        "ask": "What happens for a fractional bounty?",
+        "call": "splitBounty(10.5, 7500)",
+        "today": "throws RangeError: bounty must be a whole number of minor units from 0 to Number.MAX_SAFE_INTEGER, got 10.5"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.107,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492305682
+  },
+  {
+    "name": "escrow handler scenario",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "money moves once: no kind of release is ever recorded twice, at any point",
+        "from": "handle doc: \"Money moves once: a repeated event, or the same event delivered twice at the same time, records nothing more.\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "the hidden-test release is the hidden-test share of the bounty; the UAT release is the rest",
+        "from": "Release/BountySplit docs: \"The hidden-test release, rounded down\" and \"The UAT release: the rest of the bounty\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "a bounty is never released beyond its amount",
+        "from": "BountySplit doc: \"they always add up to the bounty\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "a task that never saw hidden tests pass has released nothing",
+        "from": "ticket: \"A failed run releases nothing\"",
+        "status": "held",
+        "inputs": 2700
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "approving UAT before the hidden-test share was released is rejected with an error about hidden tests, and records nothing",
+        "from": "handle doc: \"Rejects with an error saying the hidden tests have not passed when \\\"uat-approved\\\" is handled before the hidden-test share was released.\"",
+        "status": "broke",
+        "after": 33,
+        "counterexample": "escrow handler scenario({ bounty: 0, share: undefined, steps: [ { kind: 'uat-approved', id: 'a', twice: false, fail: false } ] }) gave { releases: undefined, status: undefined }",
+        "args": [
+          "{ bounty: 0, share: undefined, steps: [ { kind: 'uat-approved', id: 'a', twice: false, fail: false } ] }"
+        ]
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "when the store rejects, the store error comes back and nothing is recorded",
+        "from": "handle doc: \"Rejects with the store's error when the store rejects; nothing is recorded\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "after UAT is approved on a task whose hidden tests passed, the whole bounty is released and the status is \"fully released\"",
+        "from": "ticket: \"Task shows the bounty as fully released\"; \"Remaining balance is released exactly once\"",
+        "status": "held",
+        "inputs": 6517
+      },
+      {
+        "id": "ensures-8",
+        "kind": "ensures",
+        "says": "the result of handling a hidden-tests-passed event shows the hidden-test share released and status \"partially released\"",
+        "from": "ticket: \"record a partial release of the configured hidden-test share (default 75%)\"; EscrowStatus \"partially released\"",
+        "status": "held",
+        "inputs": 6517
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "What is the status, and is a release recorded, when the bounty is 0 (the \"pro bono\" status)?",
+        "call": "escrow handler scenario({ bounty: 0, share: undefined, steps: [ { kind: 'hidden-tests-passed', id: 'a', twice: false, fail: false } ] })",
+        "today": "gives { releases: undefined, status: undefined }"
+      },
+      {
+        "ask": "Is a zero-amount release recorded when the share is 0 or 10000 basis points?",
+        "call": "escrow handler scenario({ bounty: 100, share: 0, steps: [ { kind: 'hidden-tests-passed', id: 'a', twice: false, fail: false }, { kind: 'uat-approved', id: 'b', twice: false, fail: fals…)",
+        "today": "gives { releases: [ { kind: 'hidden-tests', amount: 0 }, { kind: 'uat', amount: 100 } ], status: 'fully released' }"
+      },
+      {
+        "ask": "Does a \"hidden-tests-passed\" arriving after a \"hidden-tests-failed\" (a rerun) release money?",
+        "call": "escrow handler scenario({ bounty: 100, share: undefined, steps: [ { kind: 'hidden-tests-failed', id: 'a', twice: false, fail: false }, { kind: 'hidden-tests-passed', id: 'b', twice: fa…)",
+        "today": "gives { releases: [ { kind: 'hidden-tests', amount: 75 } ], status: 'partially released' }"
+      },
+      {
+        "ask": "Does a different event id with the same kind (a second \"hidden-tests-passed\") release again?",
+        "call": "escrow handler scenario({ bounty: 100, share: undefined, steps: [ { kind: 'hidden-tests-passed', id: 'a', twice: false, fail: false }, { kind: 'hidden-tests-passed', id: 'b', twice: fa…)",
+        "today": "gives { releases: [ { kind: 'hidden-tests', amount: 75 } ], status: 'partially released' }"
+      },
+      {
+        "ask": "Does \"hidden-tests-failed\" after the share was released change anything?",
+        "call": "escrow handler scenario({ bounty: 100, share: undefined, steps: [ { kind: 'hidden-tests-passed', id: 'a', twice: false, fail: false }, { kind: 'hidden-tests-failed', id: 'b', twice: fa…)",
+        "today": "gives { releases: [ { kind: 'hidden-tests', amount: 75 } ], status: 'partially released' }"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.509,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492305682
+  }
+]

@@ -1,0 +1,93 @@
+[
+  {
+    "name": "UsageCounter (scenario of reports)",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a task total and each contributor total is the exact sum of the reports counted for it, even when counts are huge",
+        "from": "UsageTotals doc: \"Exact summed totals of input tokens, output tokens and cost in micro-dollars\"; report doc: \"Adds `report` to its task's total and to its contributor's total on that task\"",
+        "status": "held",
+        "inputs": 2944
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "a task or contributor with no reports totals 0 for each",
+        "from": "UsageTotals doc: \"A task or contributor with no reports totals 0 for each\"",
+        "status": "held",
+        "inputs": 2944
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "a new counter over the same store sees the totals already counted",
+        "from": "UsageCounter doc: \"A new counter over the same store sees the totals already counted\"",
+        "status": "held",
+        "inputs": 2944
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "once report resolves, the totals are saved: a fresh counter over the store sees them at once",
+        "from": "report doc: \"Resolves only once the totals are saved.\"",
+        "status": "held",
+        "inputs": 1597
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "a report with an empty id, or a negative, fractional or non-number count, is rejected",
+        "from": "report doc: \"Rejects with an error, changing no total, if the report has an empty task or contributor id, or a count that is negative, fractional or not a number.\"",
+        "status": "held",
+        "inputs": 1988
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "when the store's set rejects, report rejects with the store's own error and counts nothing",
+        "from": "report doc: \"Rejects with the store's error, counting nothing, if the store's `set` rejects.\"",
+        "status": "held",
+        "inputs": 581
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "overlapping reports are all counted",
+        "from": "report doc: \"Reports may overlap\"",
+        "status": "held",
+        "inputs": 793
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Is a count above 2^53 (as a plain number such as 1e21) accepted?",
+        "call": "UsageCounter (scenario of reports)({\n  mode: 'seq',\n  delays: [ 0 ],\n  steps: [ { report: { taskId: 't1', contributorId: 'a', inputTokens: 1e+21, outputTokens: 1, costMicroDollars: 1 }, bad: null…)",
+        "today": "gives \"{\\\"ok\\\":[true],\\\"t1\\\":\\\"1000000000000000000000/1/1\\\",\\\"odd\\\":\\\"0/0/0 | 0/0/0\\\"}\""
+      },
+      {
+        "ask": "Is Infinity accepted as a count?",
+        "call": "UsageCounter (scenario of reports)({\n  mode: 'seq',\n  delays: [ 0 ],\n  steps: [ { report: { taskId: 't1', contributorId: 'a', inputTokens: 1, outputTokens: 1, costMicroDollars: 1 }, bad: 'inf', f…)",
+        "today": "gives \"{\\\"ok\\\":[false],\\\"t1\\\":\\\"0/0/0\\\",\\\"odd\\\":\\\"0/0/0 | 0/0/0\\\"}\""
+      },
+      {
+        "ask": "After one report’s save fails, is the next report on the same task counted normally?",
+        "call": "UsageCounter (scenario of reports)({\n  mode: 'seq',\n  delays: [ 0 ],\n  steps: [ { report: { taskId: 't1', contributorId: 'a', inputTokens: 5, outputTokens: 5, costMicroDollars: 5 }, bad: null, fa…)",
+        "today": "gives \"{\\\"ok\\\":[false,true],\\\"t1\\\":\\\"7/7/7\\\",\\\"odd\\\":\\\"0/0/0 | 0/0/0\\\"}\""
+      },
+      {
+        "ask": "Is a contributor named \"__proto__\" or \"constructor\" counted like any other?",
+        "call": "UsageCounter (scenario of reports)({\n  mode: 'seq',\n  delays: [ 0 ],\n  steps: [ { report: { taskId: '__proto__', contributorId: 'constructor', inputTokens: 3, outputTokens: 3, costMicroDollars: 3…)",
+        "today": "gives \"{\\\"ok\\\":[true],\\\"t1\\\":\\\"0/0/0\\\",\\\"odd\\\":\\\"3/3/3 | 3/3/3\\\"}\""
+      }
+    ],
+    "inputs": 2944,
+    "skipped": 0,
+    "seconds": 61.4,
+    "cut": true,
+    "questionsOnly": false,
+    "seed": 2495032116
+  }
+]

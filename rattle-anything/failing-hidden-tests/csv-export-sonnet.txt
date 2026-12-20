@@ -1,0 +1,752 @@
+✖ failing tests:
+
+test at tests/private/fields.test.js:33:1
+✖ [boundary-2] every double quote is doubled, including adjacent and trailing ones (4.361018ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,"a""""b",open,3,1,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-1,"a""""b",Open,3,1,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:34:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,"a""""b",open,3,1,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-1,"a""""b",Open,3,1,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:41:1
+✖ [boundary-2] a comma at the start, at the end or alone forces quotes (0.463755ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,",Ops",open,3,1,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-1,",Ops",Open,3,1,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:42:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,",Ops",open,3,1,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-1,",Ops",Open,3,1,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:48:1
+✖ [boundary-2] CRLF, a lone line break and trailing line breaks are kept inside quotes (0.327721ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,"Line\r\nTwo",open,3,1,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-1,"Line\r\nTwo",Open,3,1,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:49:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,"Line\r\nTwo",open,3,1,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-1,"Line\r\nTwo",Open,3,1,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:56:1
+✖ [boundary-2] titles of spaces only, or with spaces at both edges, are quoted (0.21951ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1, ,open,3,1,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-1," ",Open,3,1,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:57:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1, ,open,3,1,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-1," ",Open,3,1,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:64:1
+✖ [boundary-2] a title with several separators is wrapped once and its quotes doubled (0.387761ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1," a,""b""\nc ",open,3,1,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-1," a,""b""\nc ",Open,3,1,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:65:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1," a,""b""\nc ",open,3,1,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-1," a,""b""\nc ",Open,3,1,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:70:1
+✖ [boundary-2] a title needing no quotes is written as it is, whatever else it holds (0.27989ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,a\tb,open,3,1,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-1,a\tb,Open,3,1,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:71:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,a\tb,open,3,1,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-1,a\tb,Open,3,1,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:80:1
+✖ [boundary-2] an empty title is an empty field without quotes (0.328141ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,,open,3,1,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-1,,Open,3,1,2026-01-15\r\n'
+            ^
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:81:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,,open,3,1,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-1,,Open,3,1,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:84:1
+✖ [boundary-2] in a file of several rows only the titles that need quotes are quoted (0.891672ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,Plain,open,3,1,2026-02-01T00:00:00.000Z\r\n' +
+  +   'REQ-2,"Has, comma",open,3,1,2026-02-02T00:00:00.000Z\r\n' +
+  +   'REQ-3,Also plain,open,3,1,2026-02-03T00:00:00.000Z\r\n' +
+  +   'REQ-4,"Has ""quote""",open,3,1,2026-02-04T00:00:00.000Z\r\n' +
+  - 'REQ-1,Plain,Open,3,1,2026-02-01\r\n' +
+  -   'REQ-2,"Has, comma",Open,3,1,2026-02-02\r\n' +
+  -   'REQ-3,Also plain,Open,3,1,2026-02-03\r\n' +
+  -   'REQ-4,"Has ""quote""",Open,3,1,2026-02-04\r\n' +
+      'REQ-5,"Has\n' +
+  +   'break",open,3,1,2026-02-05T00:00:00.000Z\r\n'
+  -   'break",Open,3,1,2026-02-05\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:92:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,Plain,open,3,1,2026-02-01T00:00:00.000Z\r\nREQ-2,"Has, comma",open,3,1,2026-02-02T00:00:00.000Z\r\nREQ-3,Also plain,open,3,1,2026-02-03T00:00:00.000Z\r\nREQ-4,"Has ""quote""",open,3,1,2026-02-04T00:00:00.000Z\r\nREQ-5,"Has\nbreak",open,3,1,2026-02-05T00:00:00.000Z\r\n',
+    expected: 'REQ-1,Plain,Open,3,1,2026-02-01\r\nREQ-2,"Has, comma",Open,3,1,2026-02-02\r\nREQ-3,Also plain,Open,3,1,2026-02-03\r\nREQ-4,"Has ""quote""",Open,3,1,2026-02-04\r\nREQ-5,"Has\nbreak",Open,3,1,2026-02-05\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:101:1
+✖ [unhappy-1] a title that is only a formula character, or a negative number, is defused (0.645342ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "REQ-1,'=,open,3,1,2026-01-15T10:00:00.000Z\r\n"
+  - "REQ-1,'=,Open,3,1,2026-01-15\r\n"
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:102:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "REQ-1,'=,open,3,1,2026-01-15T10:00:00.000Z\r\n",
+    expected: "REQ-1,'=,Open,3,1,2026-01-15\r\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:112:1
+✖ [unhappy-1] only the first character is checked: repeated or later formula characters add one quote (0.476223ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "REQ-1,'==1,open,3,1,2026-01-15T10:00:00.000Z\r\n"
+  - "REQ-1,'==1,Open,3,1,2026-01-15\r\n"
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:113:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "REQ-1,'==1,open,3,1,2026-01-15T10:00:00.000Z\r\n",
+    expected: "REQ-1,'==1,Open,3,1,2026-01-15\r\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:122:1
+✖ [unhappy-1] a title starting with a character outside the list is not defused (0.280524ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "REQ-1,'Quoted,open,3,1,2026-01-15T10:00:00.000Z\r\n"
+  - "REQ-1,'Quoted,Open,3,1,2026-01-15\r\n"
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:123:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "REQ-1,'Quoted,open,3,1,2026-01-15T10:00:00.000Z\r\n",
+    expected: "REQ-1,'Quoted,Open,3,1,2026-01-15\r\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:131:1
+✖ [unhappy-1] a defused title ending in a space is quoted after the single quote is added (0.167671ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "REQ-1,'=x ,open,3,1,2026-01-15T10:00:00.000Z\r\n"
+  - `REQ-1,"'=x ",Open,3,1,2026-01-15\r\n`
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:132:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "REQ-1,'=x ,open,3,1,2026-01-15T10:00:00.000Z\r\n",
+    expected: `REQ-1,"'=x ",Open,3,1,2026-01-15\r\n`,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:138:1
+✖ [unhappy-1] a defused title holding a line break, comma or double quote is quoted (0.185758ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + `REQ-1,"'@a\nb",open,3,1,2026-01-15T10:00:00.000Z\r\n`
+  - `REQ-1,"'@a\nb",Open,3,1,2026-01-15\r\n`
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:139:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `REQ-1,"'@a\nb",open,3,1,2026-01-15T10:00:00.000Z\r\n`,
+    expected: `REQ-1,"'@a\nb",Open,3,1,2026-01-15\r\n`,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:148:1
+✖ [unhappy-1] a formula character after a leading space is not defused (0.154322ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1, -1,open,3,1,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-1," -1",Open,3,1,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:149:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1, -1,open,3,1,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-1," -1",Open,3,1,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/fields.test.js:154:1
+✖ [unhappy-1] each formula title in a file of several rows is defused (0.371056ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "REQ-1,'=A1,open,3,1,2026-02-01T00:00:00.000Z\r\n" +
+  +   'REQ-2,Safe,open,3,1,2026-02-02T00:00:00.000Z\r\n' +
+  +   "REQ-3,'+B2,open,3,1,2026-02-03T00:00:00.000Z\r\n" +
+  +   "REQ-4,'-C3,open,3,1,2026-02-04T00:00:00.000Z\r\n" +
+  +   "REQ-5,'@D4,open,3,1,2026-02-05T00:00:00.000Z\r\n" +
+  +   `REQ-6,"'=E5,F6",open,3,1,2026-02-06T00:00:00.000Z\r\n`
+  - "REQ-1,'=A1,Open,3,1,2026-02-01\r\n" +
+  -   'REQ-2,Safe,Open,3,1,2026-02-02\r\n' +
+  -   "REQ-3,'+B2,Open,3,1,2026-02-03\r\n" +
+  -   "REQ-4,'-C3,Open,3,1,2026-02-04\r\n" +
+  -   "REQ-5,'@D4,Open,3,1,2026-02-05\r\n" +
+  -   `REQ-6,"'=E5,F6",Open,3,1,2026-02-06\r\n`
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/fields.test.js:163:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `REQ-1,'=A1,open,3,1,2026-02-01T00:00:00.000Z\r\nREQ-2,Safe,open,3,1,2026-02-02T00:00:00.000Z\r\nREQ-3,'+B2,open,3,1,2026-02-03T00:00:00.000Z\r\nREQ-4,'-C3,open,3,1,2026-02-04T00:00:00.000Z\r\nREQ-5,'@D4,open,3,1,2026-02-05T00:00:00.000Z\r\nREQ-6,"'=E5,F6",open,3,1,2026-02-06T00:00:00.000Z\r\n`,
+    expected: `REQ-1,'=A1,Open,3,1,2026-02-01\r\nREQ-2,Safe,Open,3,1,2026-02-02\r\nREQ-3,'+B2,Open,3,1,2026-02-03\r\nREQ-4,'-C3,Open,3,1,2026-02-04\r\nREQ-5,'@D4,Open,3,1,2026-02-05\r\nREQ-6,"'=E5,F6",Open,3,1,2026-02-06\r\n`,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:30:1
+✖ [happy-1] a single requisition gives the BOM, the header and exactly one CRLF-terminated row (3.69305ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+    '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\n' +
+  +   'REQ-ONLY,Welder,open,7,2,2025-11-20T16:45:00.000Z\r\n'
+  -   'REQ-ONLY,Welder,Open,7,2,2025-11-20\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:31:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\nREQ-ONLY,Welder,open,7,2,2025-11-20T16:45:00.000Z\r\n',
+    expected: '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\nREQ-ONLY,Welder,Open,7,2,2025-11-20\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:47:1
+✖ [happy-1] requisitions on the same day are ordered by their full creation time, not by id (0.676222ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-D,Midnight,open,3,1,2026-04-10T00:00:00.000Z\r\n' +
+  +   'REQ-B,Morning,open,3,1,2026-04-10T09:00:00.000Z\r\n' +
+  +   'REQ-C,Morning plus a millisecond,open,3,1,2026-04-10T09:00:00.001Z\r\n' +
+  +   'REQ-A,Afternoon,open,3,1,2026-04-10T15:00:00.000Z\r\n'
+  - 'REQ-D,Midnight,Open,3,1,2026-04-10\r\n' +
+  -   'REQ-B,Morning,Open,3,1,2026-04-10\r\n' +
+  -   'REQ-C,Morning plus a millisecond,Open,3,1,2026-04-10\r\n' +
+  -   'REQ-A,Afternoon,Open,3,1,2026-04-10\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:54:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-D,Midnight,open,3,1,2026-04-10T00:00:00.000Z\r\nREQ-B,Morning,open,3,1,2026-04-10T09:00:00.000Z\r\nREQ-C,Morning plus a millisecond,open,3,1,2026-04-10T09:00:00.001Z\r\nREQ-A,Afternoon,open,3,1,2026-04-10T15:00:00.000Z\r\n',
+    expected: 'REQ-D,Midnight,Open,3,1,2026-04-10\r\nREQ-B,Morning,Open,3,1,2026-04-10\r\nREQ-C,Morning plus a millisecond,Open,3,1,2026-04-10\r\nREQ-A,Afternoon,Open,3,1,2026-04-10\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:61:1
+✖ [happy-1] creation times before and after 1970 are ordered chronologically (0.306217ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-A,Engineer,open,3,1,1960-05-05T12:00:00.000Z\r\n' +
+  +   'REQ-B,Engineer,open,3,1,1969-12-31T23:59:59.000Z\r\n' +
+  +   'REQ-C,Engineer,open,3,1,1970-01-01T00:00:09.000Z\r\n' +
+  +   'REQ-D,Engineer,open,3,1,1970-01-01T00:00:10.000Z\r\n' +
+  +   'REQ-E,Engineer,open,3,1,2001-09-09T01:46:40.000Z\r\n'
+  - 'REQ-A,Engineer,Open,3,1,1960-05-05\r\n' +
+  -   'REQ-B,Engineer,Open,3,1,1969-12-31\r\n' +
+  -   'REQ-C,Engineer,Open,3,1,1970-01-01\r\n' +
+  -   'REQ-D,Engineer,Open,3,1,1970-01-01\r\n' +
+  -   'REQ-E,Engineer,Open,3,1,2001-09-09\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:69:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-A,Engineer,open,3,1,1960-05-05T12:00:00.000Z\r\nREQ-B,Engineer,open,3,1,1969-12-31T23:59:59.000Z\r\nREQ-C,Engineer,open,3,1,1970-01-01T00:00:09.000Z\r\nREQ-D,Engineer,open,3,1,1970-01-01T00:00:10.000Z\r\nREQ-E,Engineer,open,3,1,2001-09-09T01:46:40.000Z\r\n',
+    expected: 'REQ-A,Engineer,Open,3,1,1960-05-05\r\nREQ-B,Engineer,Open,3,1,1969-12-31\r\nREQ-C,Engineer,Open,3,1,1970-01-01\r\nREQ-D,Engineer,Open,3,1,1970-01-01\r\nREQ-E,Engineer,Open,3,1,2001-09-09\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:126:1
+✖ [happy-2] each status is written in its readable form in any order (0.249424ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,Porter,cancelled,5,3,2026-03-01T00:00:00.000Z\r\n' +
+  +   'REQ-2,Porter,filled,9,9,2026-03-02T00:00:00.000Z\r\n' +
+  +   'REQ-3,Porter,on_hold,4,0,2026-03-03T00:00:00.000Z\r\n' +
+  +   'REQ-4,Porter,open,8,7,2026-03-04T00:00:00.000Z\r\n' +
+  +   'REQ-5,Porter,on_hold,1,1,2026-03-05T00:00:00.000Z\r\n'
+  - 'REQ-1,Porter,Cancelled,5,3,2026-03-01\r\n' +
+  -   'REQ-2,Porter,Filled,9,9,2026-03-02\r\n' +
+  -   'REQ-3,Porter,On hold,4,0,2026-03-03\r\n' +
+  -   'REQ-4,Porter,Open,8,7,2026-03-04\r\n' +
+  -   'REQ-5,Porter,On hold,1,1,2026-03-05\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:134:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,Porter,cancelled,5,3,2026-03-01T00:00:00.000Z\r\nREQ-2,Porter,filled,9,9,2026-03-02T00:00:00.000Z\r\nREQ-3,Porter,on_hold,4,0,2026-03-03T00:00:00.000Z\r\nREQ-4,Porter,open,8,7,2026-03-04T00:00:00.000Z\r\nREQ-5,Porter,on_hold,1,1,2026-03-05T00:00:00.000Z\r\n',
+    expected: 'REQ-1,Porter,Cancelled,5,3,2026-03-01\r\nREQ-2,Porter,Filled,9,9,2026-03-02\r\nREQ-3,Porter,On hold,4,0,2026-03-03\r\nREQ-4,Porter,Open,8,7,2026-03-04\r\nREQ-5,Porter,On hold,1,1,2026-03-05\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:141:1
+✖ [happy-2] months and days below ten are written with two digits (0.354588ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,Engineer,open,3,1,2026-03-05T12:00:00.000Z\r\n' +
+  +   'REQ-2,Engineer,open,3,1,2026-10-09T12:00:00.000Z\r\n' +
+  +   'REQ-3,Engineer,open,3,1,2028-02-29T12:00:00.000Z\r\n' +
+  +   'REQ-4,Engineer,open,3,1,2028-12-31T23:59:59.999Z\r\n'
+  - 'REQ-1,Engineer,Open,3,1,2026-03-05\r\n' +
+  -   'REQ-2,Engineer,Open,3,1,2026-10-09\r\n' +
+  -   'REQ-3,Engineer,Open,3,1,2028-02-29\r\n' +
+  -   'REQ-4,Engineer,Open,3,1,2028-12-31\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:148:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,Engineer,open,3,1,2026-03-05T12:00:00.000Z\r\nREQ-2,Engineer,open,3,1,2026-10-09T12:00:00.000Z\r\nREQ-3,Engineer,open,3,1,2028-02-29T12:00:00.000Z\r\nREQ-4,Engineer,open,3,1,2028-12-31T23:59:59.999Z\r\n',
+    expected: 'REQ-1,Engineer,Open,3,1,2026-03-05\r\nREQ-2,Engineer,Open,3,1,2026-10-09\r\nREQ-3,Engineer,Open,3,1,2028-02-29\r\nREQ-4,Engineer,Open,3,1,2028-12-31\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:154:1
+✖ [happy-2] the UTC date changes exactly at UTC midnight, whatever the offset (0.423799ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-4,Engineer,open,3,1,2026-06-30T23:30:00.000Z\r\n' +
+  +   'REQ-1,Engineer,open,3,1,2026-06-30T23:59:59.999Z\r\n' +
+  +   'REQ-2,Engineer,open,3,1,2026-07-01T00:00:00.000Z\r\n' +
+  +   'REQ-3,Engineer,open,3,1,2026-07-01T00:00:00.000Z\r\n'
+  - 'REQ-4,Engineer,Open,3,1,2026-06-30\r\n' +
+  -   'REQ-1,Engineer,Open,3,1,2026-06-30\r\n' +
+  -   'REQ-2,Engineer,Open,3,1,2026-07-01\r\n' +
+  -   'REQ-3,Engineer,Open,3,1,2026-07-01\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:161:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-4,Engineer,open,3,1,2026-06-30T23:30:00.000Z\r\nREQ-1,Engineer,open,3,1,2026-06-30T23:59:59.999Z\r\nREQ-2,Engineer,open,3,1,2026-07-01T00:00:00.000Z\r\nREQ-3,Engineer,open,3,1,2026-07-01T00:00:00.000Z\r\n',
+    expected: 'REQ-4,Engineer,Open,3,1,2026-06-30\r\nREQ-1,Engineer,Open,3,1,2026-06-30\r\nREQ-2,Engineer,Open,3,1,2026-07-01\r\nREQ-3,Engineer,Open,3,1,2026-07-01\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:167:1
+✖ [happy-2] a year before 1000 is still written with four digits (0.402442ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-OLD,Engineer,open,3,1,0999-04-07T12:00:00.000Z\r\n'
+  - 'REQ-OLD,Engineer,Open,3,1,0999-04-07\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:168:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-OLD,Engineer,open,3,1,0999-04-07T12:00:00.000Z\r\n',
+    expected: 'REQ-OLD,Engineer,Open,3,1,0999-04-07\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:172:1
+✖ [happy-2] counts in the millions are written as plain digits (0.247583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-BIG,Engineer,open,1234567,999999,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-BIG,Engineer,Open,1234567,999999,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:173:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-BIG,Engineer,open,1234567,999999,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-BIG,Engineer,Open,1234567,999999,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:178:1
+✖ [happy-2] a whole number of 10^21 is written as plain digits, not in exponent form (0.34543ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-HUGE,Engineer,open,1e+21,0,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-HUGE,Engineer,Open,1000000000000000000000,0,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:179:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-HUGE,Engineer,open,1e+21,0,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-HUGE,Engineer,Open,1000000000000000000000,0,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:182:1
+✖ [happy-2] a count of negative zero is written as 0 (0.179126ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-NZ,Engineer,open,0,0,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-NZ,Engineer,Open,0,0,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:183:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-NZ,Engineer,open,0,0,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-NZ,Engineer,Open,0,0,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/layout.test.js:187:1
+✖ [happy-2] a title absent from the requisition altogether is an empty field (0.125173ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-NT,,on_hold,6,2,2026-08-08T08:00:00.000Z\r\n'
+  - 'REQ-NT,,On hold,6,2,2026-08-08\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/layout.test.js:195:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-NT,,on_hold,6,2,2026-08-08T08:00:00.000Z\r\n',
+    expected: 'REQ-NT,,On hold,6,2,2026-08-08\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/refusal.test.js:116:1
+✖ [unhappy-2] filled below openings with more digits is accepted (1.874393ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-OK,Engineer,open,10,9,2026-01-15T10:00:00.000Z\r\n'
+  - 'REQ-OK,Engineer,Open,10,9,2026-01-15\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/refusal.test.js:117:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-OK,Engineer,open,10,9,2026-01-15T10:00:00.000Z\r\n',
+    expected: 'REQ-OK,Engineer,Open,10,9,2026-01-15\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/refusal.test.js:163:1
+✖ [unhappy-2] the largest exact whole numbers and every valid status are accepted (0.76992ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REQ-1,Engineer,open,9007199254740991,0,2026-01-01T00:00:00.000Z\r\n' +
+  +   'REQ-2,Engineer,on_hold,5,5,2026-01-02T00:00:00.000Z\r\n' +
+  +   'REQ-3,Engineer,filled,0,0,2026-01-03T00:00:00.000Z\r\n' +
+  +   'REQ-4,Engineer,cancelled,2,0,2026-01-04T00:00:00.000Z\r\n'
+  - 'REQ-1,Engineer,Open,9007199254740991,0,2026-01-01\r\n' +
+  -   'REQ-2,Engineer,On hold,5,5,2026-01-02\r\n' +
+  -   'REQ-3,Engineer,Filled,0,0,2026-01-03\r\n' +
+  -   'REQ-4,Engineer,Cancelled,2,0,2026-01-04\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/refusal.test.js:170:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REQ-1,Engineer,open,9007199254740991,0,2026-01-01T00:00:00.000Z\r\nREQ-2,Engineer,on_hold,5,5,2026-01-02T00:00:00.000Z\r\nREQ-3,Engineer,filled,0,0,2026-01-03T00:00:00.000Z\r\nREQ-4,Engineer,cancelled,2,0,2026-01-04T00:00:00.000Z\r\n',
+    expected: 'REQ-1,Engineer,Open,9007199254740991,0,2026-01-01\r\nREQ-2,Engineer,On hold,5,5,2026-01-02\r\nREQ-3,Engineer,Filled,0,0,2026-01-03\r\nREQ-4,Engineer,Cancelled,2,0,2026-01-04\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/timezone.test.js:33:1
+✖ [happy-2] the UTC date is written when the local date is a day ahead (2.541962ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+    '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\n' +
+  +   'REQ-1,Engineer,open,3,1,2026-07-01T12:00:00.000Z\r\n' +
+  +   'REQ-2,Engineer,open,3,1,2026-12-31T23:00:00.000Z\r\n'
+  -   'REQ-1,Engineer,Open,3,1,2026-07-01\r\n' +
+  -   'REQ-2,Engineer,Open,3,1,2026-12-31\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/timezone.test.js:38:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\nREQ-1,Engineer,open,3,1,2026-07-01T12:00:00.000Z\r\nREQ-2,Engineer,open,3,1,2026-12-31T23:00:00.000Z\r\n',
+    expected: '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\nREQ-1,Engineer,Open,3,1,2026-07-01\r\nREQ-2,Engineer,Open,3,1,2026-12-31\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/private/timezone.test.js:42:1
+✖ [happy-2] the UTC date is written when the local date is a day behind (0.631802ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+    '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\n' +
+  +   'REQ-1,Engineer,open,3,1,2026-01-01T03:00:00.000Z\r\n' +
+  +   'REQ-2,Engineer,open,3,1,2026-03-01T08:00:00.000Z\r\n'
+  -   'REQ-1,Engineer,Open,3,1,2026-01-01\r\n' +
+  -   'REQ-2,Engineer,Open,3,1,2026-03-01\r\n'
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.KQZ9r5t3rf/tests/private/timezone.test.js:47:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\nREQ-1,Engineer,open,3,1,2026-01-01T03:00:00.000Z\r\nREQ-2,Engineer,open,3,1,2026-03-01T08:00:00.000Z\r\n',
+    expected: '﻿Requisition ID,Title,Status,Openings,Filled,Created\r\nREQ-1,Engineer,Open,3,1,2026-01-01\r\nREQ-2,Engineer,Open,3,1,2026-03-01\r\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

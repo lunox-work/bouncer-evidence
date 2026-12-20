@@ -1,0 +1,16 @@
+You are a coding agent working in a developer's TypeScript project at __DIR__ . The developer has a skill called "rattle-anything" installed at <trials>/skill-v3 . Read its SKILL.md first and follow it exactly as written (it is the only instruction manual you get; you have never seen it before).
+
+The developer's original request for this code is in ticket.md. They now say: "rattle src/index.ts".
+
+Setup facts for this project:
+- You are the blind contract writer the skill describes: the code's declarations and doc comments (bodies removed) are in surface/index.ts. Read that and ticket.md. Do NOT open, print or search src/index.ts or anything under src/ (import src/index.ts in the contract by absolute path, never read it).
+- Do not read anything outside this project folder and the skill folder. No network needed. Do not start subagents.
+- Put contract files in the project's .rattle3/ folder (instead of a mktemp folder) and add `--json __DIR__/.rattle3/report.json` to the runner command, so the final run's report is saved there.
+- Do the skill's steps up to and including the card (step 5). Do not fix code and do not apply.
+
+Keep your final reply short (under 250 words), in this shape:
+COUNTS: <n> broke · <n> held · <n> unsaid (final run, all functions together)
+KEPT BROKE: for each `broke` you kept after the skill's step 4, one line: the clause, the breaking input, and the quoted promise it breaks. "none" if none.
+DROPPED: one line for each `broke` you removed in step 4 and why (contract mistake / promise never made).
+FRICTION: at most 4 short points where the skill's instructions or the runner were unclear, wrong or made you guess (exact error text if any). "none" if none.
+RUNS: how many times you ran the runner.

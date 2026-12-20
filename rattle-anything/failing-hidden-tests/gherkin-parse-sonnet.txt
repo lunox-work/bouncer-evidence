@@ -1,0 +1,48 @@
+✖ failing tests:
+
+test at tests/private/valid-files.test.js:112:1
+✖ [happy-1] only one space after each keyword is dropped from the step's text (2.051085ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'When',
+  +     'three spaces'
+  -     '  three spaces'
+      ],
+      [
+        'Then',
+  +     'two spaces'
+  -     ' two spaces'
+      ],
+      [
+        'And',
+        'a  double  gap inside'
+      ],
+      [
+        'But',
+  +     'four'
+  -     '   four'
+      ],
+      [
+        '*',
+  +     'star with two'
+  -     ' star with two'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/tmp.EQo9z1w27K/tests/private/valid-files.test.js:123:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'When', 'three spaces' ], [ 'Then', 'two spaces' ], [ 'And', 'a  double  gap inside' ], [ 'But', 'four' ], [ '*', 'star with two' ] ],
+    expected: [ [ 'When', '  three spaces' ], [ 'Then', ' two spaces' ], [ 'And', 'a  double  gap inside' ], [ 'But', '   four' ], [ '*', ' star with two' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

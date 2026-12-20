@@ -1,0 +1,206 @@
+[
+  {
+    "name": "InviteRegistry lifecycle",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a new code is unused, made at the clock time, and expires 14 days later",
+        "from": "create doc: \"The new code is unused and expires 14 days later\"",
+        "status": "held",
+        "inputs": 640
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "before 14 days pass the code is listed unused; after, expired",
+        "from": "list doc: \"Lists a task's codes with their state at the clock's current time\"",
+        "status": "held",
+        "inputs": 640
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "a fresh code redeemed within 14 days works, however it is typed (lowercase, spaces, \"-\")",
+        "from": "redeem doc: \"The code is read however it is typed: lowercase, with spaces, or with a \\\"-\\\" in it\"",
+        "status": "held",
+        "inputs": 405
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "a code redeemed after 14 days fails as expired",
+        "from": "ticket: \"Codes are single-use and expire after 14 days\"",
+        "status": "held",
+        "inputs": 235
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "a code can be redeemed only once: the second redemption never succeeds",
+        "from": "ticket: \"Codes are single-use\"",
+        "status": "held",
+        "inputs": 640
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "a redeemed code is listed as used, showing who used it",
+        "from": "ticket: \"Redeemed codes show who used them\"",
+        "status": "held",
+        "inputs": 405
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "a successful redemption grants access to the code's task",
+        "from": "redeem doc: \"granting access to the code's task\"; ticket: \"redeeming one grants access to that task\"",
+        "status": "held",
+        "inputs": 405
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Exactly 14 days after creation, is the code still good?",
+        "call": "InviteRegistry lifecycle({ taskId: 't1', adv: 1209600000, variant: 'exact', who1: 'a', who2: 'b', delays: [] })",
+        "today": "gives { r1: { ok: false, reason: 'expired' }, r2: { ok: false, reason: 'expired' }, before: 'expired', after: 'expired', usedBy: undefined }"
+      },
+      {
+        "ask": "When the same person redeems twice, is the answer \"used\" or \"already has access\"?",
+        "call": "InviteRegistry lifecycle({ taskId: 't1', adv: 0, variant: 'exact', who1: 'a', who2: 'a', delays: [] })",
+        "today": "gives { r1: { ok: true, taskId: 't1' }, r2: { ok: false, reason: 'used' }, before: 'unused', after: 'used', usedBy: 'a' }"
+      }
+    ],
+    "inputs": 640,
+    "skipped": 0,
+    "seconds": 15.227,
+    "cut": true,
+    "questionsOnly": false,
+    "seed": 2495021893
+  },
+  {
+    "name": "InviteRegistry same-moment redemptions",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "when several people redeem one code at once, at most one succeeds",
+        "from": "ticket: \"Codes are single-use\"; Store doc: \"calls may take any time to resolve\"",
+        "status": "held",
+        "inputs": 512
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "only the person whose redemption succeeded has access, and the list names them",
+        "from": "ticket: \"Redeemed codes show who used them\"",
+        "status": "held",
+        "inputs": 512
+      }
+    ],
+    "unsaid": [],
+    "inputs": 512,
+    "skipped": 0,
+    "seconds": 15.384,
+    "cut": true,
+    "questionsOnly": false,
+    "seed": 2495021893
+  },
+  {
+    "name": "InviteRegistry revoke",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "revoking a used code throws",
+        "from": "revoke doc: \"Throws if the code has been used\"",
+        "status": "held",
+        "inputs": 446
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "a used code is still listed as used after a failed revoke",
+        "from": "revoke doc: \"Throws if the code has been used\"; ticket: \"Redeemed codes show who used them\"",
+        "status": "held",
+        "inputs": 446
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "revoking an unused code does not throw, and the code is then listed revoked",
+        "from": "revoke doc: \"Revokes a code. Throws if the code has been used.\"; CodeState has \"revoked\"",
+        "status": "held",
+        "inputs": 450
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "a revoked code cannot be redeemed, and fails as revoked",
+        "from": "RedeemFailureReason includes \"revoked\"; revoke doc: \"Revokes a code\"",
+        "status": "held",
+        "inputs": 450
+      }
+    ],
+    "unsaid": [],
+    "inputs": 896,
+    "skipped": 0,
+    "seconds": 16.111,
+    "cut": true,
+    "questionsOnly": false,
+    "seed": 2495021893
+  },
+  {
+    "name": "InviteRegistry unique codes",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "no two codes created in one registry are the same",
+        "from": "create doc: \"a code that would repeat one already in the registry is drawn again\"",
+        "status": "held",
+        "inputs": 344
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Is a code unique across tasks too, or only within a task?",
+        "call": "InviteRegistry unique codes({ taskIds: [ 't1', 'task-2' ], dupDraws: 40, delays: [] })",
+        "today": "gives [\"AAAA-AAAA\", \"HYFW-DUBS\"]"
+      }
+    ],
+    "inputs": 384,
+    "skipped": 0,
+    "seconds": 16.881,
+    "cut": true,
+    "questionsOnly": false,
+    "seed": 2495021893
+  },
+  {
+    "name": "InviteRegistry unknown code",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [],
+    "unsaid": [
+      {
+        "ask": "What does redeeming a code that was never made (or an empty one) answer?",
+        "call": "InviteRegistry unknown code({ text: '', who: 'a' })",
+        "today": "returns { ok: false, reason: 'unknown' }"
+      }
+    ],
+    "inputs": 0,
+    "skipped": 0,
+    "seconds": 0.002,
+    "cut": false,
+    "questionsOnly": true,
+    "seed": 2495021893
+  }
+]

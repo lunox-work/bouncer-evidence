@@ -1,0 +1,229 @@
+[
+  {
+    "name": "InviteRegistry (scenario)",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a new code is unused, belongs to the task, and is made at the clock's time",
+        "from": "create doc: \"Creates a code for a task at the clock's current time. The new code is unused\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "a new code expires exactly 14 days after it was made",
+        "from": "create doc: \"expires 14 days later\"; ticket: \"expire after 14 days\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "no two codes in one registry are the same, even when the random source repeats itself",
+        "from": "create doc: \"a code that would repeat one already in the registry is drawn again\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "a code that is unused, not revoked, inside 14 days, for a contributor without access, redeems and grants that task",
+        "from": "redeem doc: \"granting access to the code's task\"; ticket: \"redeeming one grants access to that task\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "the code is accepted lowercase, with a space, or with a \"-\" in it",
+        "from": "redeem doc: \"The code is read however it is typed: lowercase, with spaces, or with a '-' in it\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "a code that was already used cannot be redeemed again, by anyone",
+        "from": "ticket: \"Codes are single-use\"",
+        "status": "broke",
+        "after": 40,
+        "counterexample": "InviteRegistry (scenario)({ seed: 0, delays: [ 0, 0, 0 ], ops: [ { k: 'redeem', ci: 0, who: 'ann', v: 0, p: 0 }, { k: 'create', task: 't1' }, { k: 'redeem', ci: 0, who: 'bob', v: 0, p: 0 }, { k: 'create', task: 't1' }, { k: 'redeem', ci: 0, who: 'bob', v: 0, p: 0 } ] }) gave \"5 events\"",
+        "args": [
+          "{ seed: 0, delays: [ 0, 0, 0 ], ops: [ { k: 'redeem', ci: 0, who: 'ann', v: 0, p: 0 }, { k: 'create', task: 't1' }, { k: 'redeem', ci: 0, who: 'bob', v: 0, p: 0 }, { k: 'create', task: 't1' }, { k: 'redeem', ci: 0, who: 'bob', v: 0, p: 0 } ] }"
+        ]
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "redeeming a used code before it expires, for someone without access, fails with reason \"used\"",
+        "from": "RedeemFailureReason type includes \"used\"; ticket: \"Codes are single-use\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-8",
+        "kind": "ensures",
+        "says": "two people redeeming the same code at once: at most one gets in, and one does when the code is good",
+        "from": "ticket: \"Codes are single-use\"",
+        "status": "broke",
+        "after": 32,
+        "counterexample": "InviteRegistry (scenario)({ seed: 0, delays: [ 0 ], ops: [ { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'race', ci: 0, w1: 'ann', w2: 'ann', v: 0, p: 0 } ] }) gave \"10 events\"",
+        "args": [
+          "{ seed: 0, delays: [ 0 ], ops: [ { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'race', ci: 0, w1: 'ann', w2: 'ann', v: 0, p: 0 } ] }"
+        ]
+      },
+      {
+        "id": "ensures-9",
+        "kind": "ensures",
+        "says": "an unused code older than 14 days fails with reason \"expired\"",
+        "from": "ticket: \"expire after 14 days\"; RedeemFailureReason type includes \"expired\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-10",
+        "kind": "ensures",
+        "says": "a revoked code fails with reason \"revoked\"",
+        "from": "revoke doc: \"Revokes a code\"; RedeemFailureReason type includes \"revoked\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-11",
+        "kind": "ensures",
+        "says": "someone who already has access to the code's task is refused with \"already has access\"",
+        "from": "RedeemFailureReason type includes \"already has access\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-12",
+        "kind": "ensures",
+        "says": "a code that was never made fails with reason \"unknown\" instead of throwing",
+        "from": "RedeemFailureReason type includes \"unknown\"; RedeemResult: \"a failure with a reason\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-13",
+        "kind": "ensures",
+        "says": "revoking a used code throws",
+        "from": "revoke doc: \"Throws if the code has been used\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-14",
+        "kind": "ensures",
+        "says": "revoking an unused code inside 14 days does not throw",
+        "from": "revoke doc: \"Revokes a code. Throws if the code has been used\" (the only stated reason to throw)",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-15",
+        "kind": "ensures",
+        "says": "hasAccess is true exactly for tasks the contributor redeemed a code for",
+        "from": "hasAccess doc: \"Whether a contributor has access to a task\"; ticket: \"redeeming one grants access to that task\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-16",
+        "kind": "ensures",
+        "says": "tasksFor lists exactly the tasks the contributor redeemed a code for",
+        "from": "tasksFor doc: \"The tasks a contributor has access to\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-17",
+        "kind": "ensures",
+        "says": "list shows every code made for the task, and only those, once each",
+        "from": "list doc: \"Lists a task's codes with their state\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-18",
+        "kind": "ensures",
+        "says": "a used code is listed as \"used\" with who used it and when; other codes show no user",
+        "from": "ticket: \"Redeemed codes show who used them\"; InviteCode doc: \"Who used the code; present only when it was used\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-19",
+        "kind": "ensures",
+        "says": "a listed code that is unused shows \"unused\" inside 14 days and \"expired\" after; a revoked one shows \"revoked\"",
+        "from": "CodeState doc: \"A code's state as the company sees it\"; ticket: \"expire after 14 days\"; list doc: \"with their state at the clock's current time\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "ensures-20",
+        "kind": "ensures",
+        "says": "a listed code carries its task, creation time and expiry 14 days later",
+        "from": "InviteCode doc: \"its code, when it was made, when it expires, and its state\"",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 10000
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Is a code valid at exactly 14 days after it was made?",
+        "call": "InviteRegistry (scenario)({ seed: 7, delays: [ 0 ], ops: [ { k: 'create', task: 't1' }, { k: 'tick', ms: 1209600000 }, { k: 'redeem', ci: 0, who: 'ann', v: 0, p: 0 } ] })",
+        "today": "gives [ { ok: false, reason: 'expired' } ]"
+      },
+      {
+        "ask": "Does a refused redeem (\"already has access\") use the code up?",
+        "call": "InviteRegistry (scenario)({ seed: 7, delays: [ 0 ], ops: [ { k: 'create', task: 't1' }, { k: 'create', task: 't1' }, { k: 'redeem', ci: 0, who: 'ann', v: 0, p: 0 }, { k: 'redeem', ci: 1,…)",
+        "today": "gives [\"ok\", \"already has access\", \"ok\"]"
+      },
+      {
+        "ask": "Does an empty or whitespace-only code count as \"unknown\"?",
+        "call": "InviteRegistry (scenario)({ seed: 7, delays: [ 0 ], ops: [ { k: 'redeemText', text: '', who: 'ann' } ] })",
+        "today": "gives [ { ok: false, reason: 'unknown' } ]"
+      },
+      {
+        "ask": "Can a code be revoked twice, or after it expired?",
+        "call": "InviteRegistry (scenario)({ seed: 7, delays: [ 0 ], ops: [ { k: 'create', task: 't1' }, { k: 'revoke', ci: 0 }, { k: 'revoke', ci: 0 }, { k: 'tick', ms: 1728000000 }, { k: 'revoke', ci: …)",
+        "today": "gives [\"ok\", \"ok\", \"ok\"]"
+      },
+      {
+        "ask": "Does revoking read the code however it is typed, as redeem does?",
+        "call": "InviteRegistry (scenario)({ seed: 7, delays: [ 0 ], ops: [ { k: 'create', task: 't1' } ] })",
+        "today": "gives [\"CABACCCC\"]"
+      },
+      {
+        "ask": "Is a used code listed as \"used\" even after the 14 days pass?",
+        "call": "InviteRegistry (scenario)({ seed: 7, delays: [ 0 ], ops: [ { k: 'create', task: 't1' }, { k: 'redeem', ci: 0, who: 'ann', v: 0, p: 0 }, { k: 'tick', ms: 1728000000 }, { k: 'list', task: …)",
+        "today": "gives [ [ 'used' ] ]"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 0.834,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2494729297
+  }
+]

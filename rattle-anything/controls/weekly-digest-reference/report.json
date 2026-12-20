@@ -1,0 +1,213 @@
+[
+  {
+    "name": "isDigestDue",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "the digest is due exactly when it is Monday in the organization's time zone",
+        "from": "doc comment: \"true during Monday in the organization's time zone\"",
+        "status": "held",
+        "inputs": 6512
+      },
+      {
+        "id": "rejects-1",
+        "kind": "rejects",
+        "says": "an unknown time zone throws an error that names the zone",
+        "from": "doc comment: \"Throws an error naming the time zone when it is unknown.\"",
+        "status": "held",
+        "inputs": 3488
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 6512
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 6512
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Is a time zone name in lower case (e.g. \"asia/singapore\") unknown, or accepted?",
+        "call": "isDigestDue(\"asia/singapore\", 2026-06-01T00:00:00.000Z)",
+        "today": "returns true"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 3.221,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492217699
+  },
+  {
+    "name": "buildDigest",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "there is no digest at all (null) exactly when no task is open",
+        "from": "doc comment: \"Returns null when no task is open: there is no digest at all, rather than an empty one.\"",
+        "status": "held",
+        "inputs": 7310
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "exactly the open tasks are listed, each once; merged tasks are not",
+        "from": "doc comment: \"Builds the weekly digest of open tasks; merged tasks are not listed.\"",
+        "status": "held",
+        "inputs": 5066
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "each entry keeps its task's id and title",
+        "from": "DigestEntry: \"An open task as listed in the digest\" with id and title",
+        "status": "held",
+        "inputs": 5066
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "age is the whole 24-hour periods since the task was posted",
+        "from": "DigestEntry.ageDays: \"Age in whole 24-hour periods since the task was posted.\"",
+        "status": "held",
+        "inputs": 5066
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "submissions is the number of submissions",
+        "from": "DigestEntry.submissions: \"Number of submissions.\"",
+        "status": "held",
+        "inputs": 5066
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "furthest gate is the highest gate any submission reached, 0 with no submissions",
+        "from": "FurthestGate: \"The furthest gate reached across a task's submissions; 0 when it has none.\"",
+        "status": "held",
+        "inputs": 5066
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "a task is stalled when its latest submission (or its posting if none) is 14 days or more before now",
+        "from": "DigestEntry.stalled: \"True when the latest submission, or the posting if there is none, is 14 days or more before now.\"",
+        "status": "held",
+        "inputs": 5066
+      },
+      {
+        "id": "ensures-8",
+        "kind": "ensures",
+        "says": "stalled tasks come before the others",
+        "from": "Digest.tasks: \"Stalled tasks first, then the others\"",
+        "status": "held",
+        "inputs": 3812
+      },
+      {
+        "id": "ensures-9",
+        "kind": "ensures",
+        "says": "within each group, older tasks come first",
+        "from": "Digest.tasks: \"within each group, older tasks first\"",
+        "status": "held",
+        "inputs": 3812
+      },
+      {
+        "id": "ensures-10",
+        "kind": "ensures",
+        "says": "tasks posted at the same moment, in the same group, are ordered by id",
+        "from": "Digest.tasks: \"older tasks first, then by id\"",
+        "status": "held",
+        "inputs": 3812
+      },
+      {
+        "id": "rejects-1",
+        "kind": "rejects",
+        "says": "an unknown time zone throws an error that names the zone",
+        "from": "doc comment: \"Throws an error naming the time zone when it is unknown.\"",
+        "status": "held",
+        "inputs": 2690
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 10000
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 7310
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 7310
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Does the subject say \"1 open task\" (singular) when only one task is open?",
+        "call": "buildDigest({ timeZone: 'UTC', now: 2026-07-01T00:00:00.000Z, tasks: [ { id: 'a1', title: 'x', status: 'open', postedAt: 2026-06-30T00:00:00.000Z, submissions: [] } ] })",
+        "today": "gives \"Weekly digest: 1 open task, 0 stalled\""
+      },
+      {
+        "ask": "What is the age of a task posted after \"now\" (clock skew)?",
+        "call": "buildDigest({ timeZone: 'UTC', now: 2026-07-01T00:00:00.000Z, tasks: [ { id: 'a1', title: 'x', status: 'open', postedAt: 2026-07-02T00:00:00.000Z, submissions: [] } ] })",
+        "today": "gives -1"
+      },
+      {
+        "ask": "Is the digest built on a day that is not Monday, or only returned on Monday?",
+        "call": "buildDigest({ timeZone: 'UTC', now: 2026-06-03T00:00:00.000Z, tasks: [ { id: 'a1', title: 'x', status: 'open', postedAt: 2026-06-01T00:00:00.000Z, submissions: [] } ] })",
+        "today": "gives \"Weekly digest: 1 open task, 0 stalled\""
+      },
+      {
+        "ask": "What happens with two tasks that have the same id?",
+        "call": "buildDigest({ timeZone: 'UTC', now: 2026-07-01T00:00:00.000Z, tasks: [ { id: 'a1', title: 'x', status: 'open', postedAt: 2026-06-01T00:00:00.000Z, submissions: [] }, { id: …)",
+        "today": "gives \"x|y\""
+      },
+      {
+        "ask": "Do ids order by plain character code (10 before 9, B before a) or by natural/locale order?",
+        "call": "buildDigest({ timeZone: 'UTC', now: 2026-07-01T00:00:00.000Z, tasks: [ { id: '9', title: '9', status: 'open', postedAt: 2026-06-02T00:00:00.000Z, submissions: [] }, { id: '…)",
+        "today": "gives \"10,9,B,a\""
+      },
+      {
+        "ask": "Does \"age in whole 24-hour periods\" count real 24 hours, or calendar days in the zone, across a daylight-saving change?",
+        "call": "buildDigest({ timeZone: 'America/New_York', now: 2026-03-09T12:00:00.000Z, tasks: [ { id: 'a1', title: 'x', status: 'open', postedAt: 2026-03-07T12:00:00.000Z, submissions:…)",
+        "today": "gives 2"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 7.581,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492217699
+  }
+]

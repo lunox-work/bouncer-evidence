@@ -1,0 +1,183 @@
+[
+  {
+    "name": "isDigestDue",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "it is due exactly when it is Monday in that time zone",
+        "from": "doc comment: \"true during Monday in the organization's time zone\"",
+        "status": "held",
+        "inputs": 6586
+      },
+      {
+        "id": "rejects-1",
+        "kind": "rejects",
+        "says": "an unknown time zone throws an error naming the zone",
+        "from": "doc comment: \"Throws an error naming the time zone when it is unknown.\"",
+        "status": "held",
+        "inputs": 3414
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 6586
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 6586
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "What if the date is invalid (NaN)?",
+        "call": "isDigestDue(\"UTC\", Invalid Date)",
+        "today": "throws RangeError: Invalid time value"
+      },
+      {
+        "ask": "Is a time zone name in different letter case accepted?",
+        "call": "isDigestDue(\"utc\", 2026-06-15T12:00:00.000Z)",
+        "today": "returns true"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 2.251,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492096734
+  },
+  {
+    "name": "buildDigest",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "there is no digest (null) when no task is open",
+        "from": "doc comment: \"Returns null when no task is open: there is no digest at all, rather than an empty one.\"",
+        "status": "held",
+        "inputs": 1928
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "there is a digest when at least one task is open",
+        "from": "doc comment: \"Builds the weekly digest of open tasks\" / \"Returns null when no task is open\"",
+        "status": "held",
+        "inputs": 4598
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "lists every open task once and no merged task",
+        "from": "doc comment: \"Builds the weekly digest of open tasks; merged tasks are not listed.\"",
+        "status": "held",
+        "inputs": 4598
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "age is whole 24-hour periods since posting",
+        "from": "DigestEntry.ageDays doc: \"Age in whole 24-hour periods since the task was posted.\"",
+        "status": "held",
+        "inputs": 4598
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "submissions is the number of submissions",
+        "from": "DigestEntry.submissions doc: \"Number of submissions.\"",
+        "status": "held",
+        "inputs": 4598
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "furthest gate is the highest gate reached, 0 with no submissions",
+        "from": "FurthestGate doc: \"The furthest gate reached across a task's submissions; 0 when it has none.\"",
+        "status": "held",
+        "inputs": 4598
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "stalled when the latest submission (or the posting) is 14 days or more before now",
+        "from": "DigestEntry.stalled doc: \"True when the latest submission, or the posting if there is none, is 14 days or more before now.\"",
+        "status": "held",
+        "inputs": 4598
+      },
+      {
+        "id": "ensures-8",
+        "kind": "ensures",
+        "says": "stalled tasks come first, then older tasks first, then by id",
+        "from": "Digest.tasks doc: \"Stalled tasks first, then the others; within each group, older tasks first, then by id.\"",
+        "status": "held",
+        "inputs": 3507
+      },
+      {
+        "id": "rejects-1",
+        "kind": "rejects",
+        "says": "an unknown time zone throws an error naming the zone",
+        "from": "doc comment: \"Throws an error naming the time zone when it is unknown.\"",
+        "status": "held",
+        "inputs": 3474
+      },
+      {
+        "id": "pure-same",
+        "kind": "pure",
+        "says": "same input gives the same output",
+        "status": "held",
+        "inputs": 6526
+      },
+      {
+        "id": "pure-args",
+        "kind": "pure",
+        "says": "leaves its arguments as given",
+        "status": "held",
+        "inputs": 6526
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "What does the subject say for exactly one open task (\"1 open task\" or \"1 open tasks\")?",
+        "call": "buildDigest({ timeZone: 'UTC', now: 2026-06-15T12:00:00.000Z, tasks: [ { id: 'A', title: 'a', status: 'open', postedAt: 2026-06-14T12:00:00.000Z, submissions: [] } ] })",
+        "today": "gives [\"A age1 subs0 g0\"]"
+      },
+      {
+        "ask": "Does an open task posted in the future (after now) get a negative age?",
+        "call": "buildDigest({ timeZone: 'UTC', now: 2026-06-15T12:00:00.000Z, tasks: [ { id: 'A', title: 'a', status: 'open', postedAt: 2026-06-18T12:00:00.000Z, submissions: [] } ] })",
+        "today": "gives [\"A age0 subs0 g0\"]"
+      },
+      {
+        "ask": "Do days count in the organization time zone, or as plain 24-hour periods around a daylight-saving change?",
+        "call": "buildDigest({ timeZone: 'America/New_York', now: 2026-03-09T12:00:00.000Z, tasks: [ { id: 'A', title: 'a', status: 'open', postedAt: 2026-03-08T06:00:00.000Z, submissions: …)",
+        "today": "gives [\"A age1 subs0 g0\"]"
+      },
+      {
+        "ask": "Two tasks with the same id: both listed?",
+        "call": "buildDigest({ timeZone: 'UTC', now: 2026-06-15T12:00:00.000Z, tasks: [ { id: 'A', title: 'a', status: 'open', postedAt: 2026-06-14T12:00:00.000Z, submissions: [] }, { id: '…)",
+        "today": "gives [\"A age1 subs0 g0\", \"A age1 subs0 g0\"]"
+      },
+      {
+        "ask": "Does an unknown time zone throw even when no task is open?",
+        "call": "buildDigest({ timeZone: 'Mars/Olympus', now: 2026-06-15T12:00:00.000Z, tasks: [] })",
+        "today": "throws Error: Unknown time zone: Mars/Olympus"
+      }
+    ],
+    "inputs": 10000,
+    "skipped": 0,
+    "seconds": 1.551,
+    "cut": false,
+    "questionsOnly": false,
+    "seed": 2492096734
+  }
+]

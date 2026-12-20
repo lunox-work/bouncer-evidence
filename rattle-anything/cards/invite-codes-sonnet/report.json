@@ -1,0 +1,158 @@
+[
+  {
+    "name": "InviteRegistry (scenario)",
+    "file": "src/index.ts",
+    "requires": [],
+    "clauses": [
+      {
+        "id": "ensures-1",
+        "kind": "ensures",
+        "says": "a new code is unused, for the task asked, made at the clock time",
+        "from": "create doc: \"Creates a code for a task at the clock's current time. The new code is unused\"",
+        "status": "held",
+        "inputs": 891
+      },
+      {
+        "id": "ensures-2",
+        "kind": "ensures",
+        "says": "a new code expires exactly 14 days after it was made",
+        "from": "create doc: \"expires 14 days later\"; ticket: \"expire after 14 days\"",
+        "status": "held",
+        "inputs": 891
+      },
+      {
+        "id": "ensures-3",
+        "kind": "ensures",
+        "says": "a new code never repeats one already in the registry",
+        "from": "create doc: \"a code that would repeat one already in the registry is drawn again\"",
+        "status": "held",
+        "inputs": 427
+      },
+      {
+        "id": "ensures-4",
+        "kind": "ensures",
+        "says": "a code that is unused, unrevoked and under 14 days old redeems, however it is typed (lowercase, spaces, \"-\")",
+        "from": "redeem doc: \"The code is read however it is typed: lowercase, with spaces, or with a \\\"-\\\" in it\"",
+        "status": "held",
+        "inputs": 801
+      },
+      {
+        "id": "ensures-5",
+        "kind": "ensures",
+        "says": "a code that was already used cannot be redeemed again, by anyone",
+        "from": "ticket: \"Codes are single-use\"",
+        "status": "held",
+        "inputs": 801
+      },
+      {
+        "id": "ensures-6",
+        "kind": "ensures",
+        "says": "a code more than 14 days old cannot be redeemed",
+        "from": "ticket: \"expire after 14 days\"",
+        "status": "held",
+        "inputs": 801
+      },
+      {
+        "id": "ensures-7",
+        "kind": "ensures",
+        "says": "a revoked code cannot be redeemed",
+        "from": "redeem failure reasons include \"revoked\"; revoke doc: \"Revokes a code.\"",
+        "status": "held",
+        "inputs": 801
+      },
+      {
+        "id": "ensures-8",
+        "kind": "ensures",
+        "says": "revoking a used code throws; revoking an unused code does not",
+        "from": "revoke doc: \"Revokes a code. Throws if the code has been used.\"",
+        "status": "held",
+        "inputs": 391
+      },
+      {
+        "id": "ensures-9",
+        "kind": "ensures",
+        "says": "a redeemed code lists as used, by whom",
+        "from": "ticket: \"Redeemed codes show who used them\"; InviteCode: \"Who used the code; present only when it was used.\"",
+        "status": "held",
+        "inputs": 384
+      },
+      {
+        "id": "ensures-10",
+        "kind": "ensures",
+        "says": "usedBy is present only on used codes",
+        "from": "InviteCode doc: \"Who used the code; present only when it was used.\"",
+        "status": "held",
+        "inputs": 384
+      },
+      {
+        "id": "ensures-11",
+        "kind": "ensures",
+        "says": "list shows exactly the task's codes, each once",
+        "from": "list doc: \"Lists a task's codes with their state\"",
+        "status": "held",
+        "inputs": 384
+      },
+      {
+        "id": "ensures-12",
+        "kind": "ensures",
+        "says": "an unused code past 14 days lists as expired; a fresh unused one lists as unused",
+        "from": "CodeState / list doc: \"with their state at the clock's current time\"; ticket: \"expire after 14 days\"",
+        "status": "held",
+        "inputs": 384
+      },
+      {
+        "id": "ensures-13",
+        "kind": "ensures",
+        "says": "access matches redemptions: a contributor has a task exactly when they redeemed a code for it",
+        "from": "redeem doc: \"granting access to the code's task\"; hasAccess/tasksFor docs",
+        "status": "held",
+        "inputs": 385
+      },
+      {
+        "id": "throws",
+        "kind": "throws",
+        "says": "does not throw on an input the contract allows",
+        "status": "held",
+        "inputs": 1408
+      }
+    ],
+    "unsaid": [
+      {
+        "ask": "Redeeming at exactly 14 days after creation: still valid or expired?",
+        "call": "InviteRegistry (scenario)({ steps: [ { op: 'create', task: 't1' }, { op: 'advance', ms: 1209600000 }, { op: 'redeem', idx: 0, who: 'ann', kind: 'exact' } ], delays: [], rnd: [] })",
+        "today": "gives {\n  redeems: [ [ 'ann', 'exact', 1209600000, { ok: false, reason: 'expired' } ] ],\n  revokes: [],\n  lists: []\n}"
+      },
+      {
+        "ask": "Redeeming a code you already redeemed: reason \"used\" or \"already has access\"?",
+        "call": "InviteRegistry (scenario)({ steps: [ { op: 'create', task: 't1' }, { op: 'redeem', idx: 0, who: 'ann', kind: 'exact' }, { op: 'redeem', idx: 0, who: 'ann', kind: 'exact' } ], delays: [],…)",
+        "today": "gives {\n  redeems: [ [ 'ann', 'exact', 0, { ok: true, taskId: 't1' } ], [ 'ann', 'exact', 0, { ok: false, reason: 'used' } ] ],\n  revokes: [],\n  lists: []\n}"
+      },
+      {
+        "ask": "A contributor redeeming a second code for a task they already have: refused, and is the code spent?",
+        "call": "InviteRegistry (scenario)({ steps: [ { op: 'create', task: 't1' }, { op: 'create', task: 't1' }, { op: 'redeem', idx: 0, who: 'ann', kind: 'exact' }, { op: 'redeem', idx: 1, who: 'ann', …)",
+        "today": "gives {\n  redeems: [ [ 'ann', 'exact', 0, { ok: true, taskId: 't1' } ], [ 'ann', 'exact', 0, { ok: false, reason: 'already has access' } ] ],\n  revokes: [],\n  lists: [ [ { code: 'DMU3AHRY7ENV', taskId: 't1'…"
+      },
+      {
+        "ask": "Revoking a code that is expired or already revoked: allowed?",
+        "call": "InviteRegistry (scenario)({ steps: [ { op: 'create', task: 't1' }, { op: 'revoke', idx: 0 }, { op: 'revoke', idx: 0 } ], delays: [], rnd: [] })",
+        "today": "gives { redeems: [], revokes: [ [ false, null ], [ false, null ] ], lists: [] }"
+      },
+      {
+        "ask": "What does list show for a revoked code older than 14 days: revoked or expired?",
+        "call": "InviteRegistry (scenario)({ steps: [ { op: 'create', task: 't1' }, { op: 'revoke', idx: 0 }, { op: 'advance', ms: 1728000000 }, { op: 'list', task: 't1' } ], delays: [], rnd: [] })",
+        "today": "gives {\n  redeems: [],\n  revokes: [ [ false, null ] ],\n  lists: [ [ { code: 'DMU3AHRY7ENV', taskId: 't1', createdAt: 2026-01-01T00:00:00.000Z, expiresAt: 2026-01-15T00:00:00.000Z, state: 'revoked' } ] ]\n}"
+      },
+      {
+        "ask": "Two people redeeming the same code at the same time: does exactly one win?",
+        "call": "InviteRegistry (scenario)({ steps: [ { op: 'create', task: 't1' }, { op: 'redeem', idx: 0, who: 'ann', kind: 'exact' }, { op: 'redeem', idx: 0, who: 'bo', kind: 'lower' } ], delays: [ 3 …)",
+        "today": "gives {\n  redeems: [ [ 'ann', 'exact', 0, { ok: true, taskId: 't1' } ], [ 'bo', 'lower', 0, { ok: false, reason: 'used' } ] ],\n  revokes: [],\n  lists: []\n}"
+      }
+    ],
+    "inputs": 1408,
+    "skipped": 0,
+    "seconds": 15.162,
+    "cut": true,
+    "questionsOnly": false,
+    "seed": 2492368972
+  }
+]
