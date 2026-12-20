@@ -1,6 +1,6 @@
 # rattle-anything: the 14-module run
 
-The data behind the numbers in rattle-anything's README. Run on 2026-12-21.
+The data behind the numbers in rattle-anything's README. Run on 2026-12-20 (UTC).
 
 ## The question
 
