@@ -40,6 +40,7 @@ door.mjs            the door's rules on local sessions (door.json, DOOR.md)
 ID.md               the ID check on 10 rejected runs (id.json)
 fit-funnel.mjs, fit-funnel-commits.mjs  which repositories fit, per repository and per commit, static (docs/RESULTS.md "Which repositories fit")
 skill-triggers.json  prompts that should and should not load the skill
+rattle-anything/    the 14-module run behind rattle-anything's numbers: modules, contracts, cards, controls, referee (its own README)
 ```
 
 ## Running a script again
