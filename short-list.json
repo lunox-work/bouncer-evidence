@@ -1,0 +1,2275 @@
+{
+ "date": "2026-12-31",
+ "listModel": "claude-sonnet-5-5",
+ "final": {
+  "n": 6,
+  "secondsMedian": 22.55,
+  "secondsRange": [
+   15.0,
+   25.2
+  ],
+  "usdRange": [
+   0.038,
+   0.045
+  ]
+ },
+ "duration_same_change": {
+  "neither field": [
+   10.9,
+   13.4
+  ],
+  "both fields": [
+   22.4,
+   16.8,
+   26.5
+  ]
+ },
+ "readmeExample": {
+  "run": "shop2",
+  "reply": "don't let people check out with an empty cart",
+  "message": "`checkout()` now throws `cannot check out an empty cart` when the cart has no items. The check is in `checkout.js`, right after the \"cart must be an array\" check. It runs before any discount code is looked at.\n\nI haven't run it, because running code needs approval that isn't available in this session.",
+  "file": "// Discount codes: percent off the subtotal, or a fixed amount off.\nexport const DISCOUNT_CODES = {\n  SAVE10: { type: 'percent', value: 10 },\n  FIVEOFF: { type: 'fixed', value: 5 },\n};\n\nconst round2 = (n) => Math.round(n * 100) / 100;\n\n/**\n * Add up the cart and apply an optional discount code.\n *\n * @param {{ price: number, qty?: number }[]} cart\n * @param {string} [code] discount code (case-insensitive)\n * @returns {{ subtotal: number, discount: number, total: number }}\n */\nexport function checkout(cart, code) {\n  if (!Array.isArray(cart)) throw new TypeError('cart must be an array');\n  if (cart.length === 0) throw new Error('cannot check out an empty cart');\n\n  let subtotal = 0;\n  for (const { price, qty = 1 } of cart) {\n    if (!Number.isFinite(price) || price < 0) throw new RangeError(`invalid price: ${price}`);\n    if (!Number.isInteger(qty) || qty < 1) throw new RangeError(`invalid qty: ${qty}`);\n    subtotal += price * qty;\n  }\n  subtotal = round2(subtotal);\n\n  let discount = 0;\n  if (code != null && code !== '') {\n    const rule = DISCOUNT_CODES[String(code).trim().toUpperCase()];\n    if (!rule) throw new Error(`invalid discount code: ${code}`);\n    discount = rule.type === 'percent' ? subtotal * (rule.value / 100) : rule.value;\n    discount = round2(Math.min(discount, subtotal)); // never go below zero\n  }\n\n  return { subtotal, discount, total: round2(subtotal - discount) };\n}\n"
+ },
+ "runs": [
+  {
+   "name": "shop1",
+   "kind": "hook",
+   "request": "add a checkout function that adds up the cart and takes a discount code",
+   "shortWording": "final",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "sonnet",
+   "seconds": 24.2,
+   "usd": 0.045,
+   "outputTokens": 3163,
+   "items": [
+    {
+     "question": "Which discount codes exist, and what does each one give?",
+     "ticket": "takes a discount code",
+     "chose": "Hard-codes two made-up codes: SAVE10 for 10% off and FIVEOFF for $5 off.",
+     "where": "checkout.js:2",
+     "instead": "Take the code rules as a parameter or load them from config or a service.",
+     "short": "Only two made-up codes work: SAVE10 and FIVEOFF.",
+     "told": true
+    },
+    {
+     "question": "What happens when the discount code isn't a known code?",
+     "ticket": "silent",
+     "chose": "Throws an error saying the discount code is invalid.",
+     "where": "checkout.js:28",
+     "instead": "Ignore the bad code and charge full price, or return an error result without throwing.",
+     "short": "An unknown code gives an error and no total.",
+     "told": true
+    },
+    {
+     "question": "Does the discount code have to match upper or lower case exactly?",
+     "ticket": "silent",
+     "chose": "Upper-cases the code before lookup, so any capitalisation works.",
+     "where": "checkout.js:27",
+     "instead": "Match the code exactly as typed, case-sensitive.",
+     "short": "Codes work in any capitalisation, so save10 is the same as SAVE10.",
+     "told": true
+    },
+    {
+     "question": "What happens when the code has spaces around it?",
+     "ticket": "silent",
+     "chose": "Trims leading and trailing whitespace before looking up the code.",
+     "where": "checkout.js:27",
+     "instead": "Treat the spaces as part of the code, so it fails as unknown.",
+     "short": "Spaces around a code are ignored."
+    },
+    {
+     "question": "What happens when no code is given, or the code is an empty string?",
+     "ticket": "silent",
+     "chose": "Treats missing, null and empty-string codes as no discount, with no error.",
+     "where": "checkout.js:26",
+     "instead": "Treat an empty string as an invalid code and throw.",
+     "short": "No code, or a blank code, means no discount."
+    },
+    {
+     "question": "What happens when the discount is larger than the subtotal?",
+     "ticket": "silent",
+     "chose": "Caps the discount at the subtotal so the total is never below 0.",
+     "where": "checkout.js:30",
+     "instead": "Let the total go negative, or reject the code when the cart is too small.",
+     "short": "A discount never takes the total below zero.",
+     "told": true
+    },
+    {
+     "question": "How is a percentage discount rounded to whole cents?",
+     "ticket": "silent",
+     "chose": "Rounds the percentage discount to the nearest cent.",
+     "where": "checkout.js:29",
+     "instead": "Round the discount down, or round the total instead of the discount.",
+     "short": "Percentage discounts are rounded to the nearest cent."
+    },
+    {
+     "question": "What does checkout return, and in what units?",
+     "ticket": "adds up the cart",
+     "chose": "Returns an object with subtotal, discount and total, all in dollars.",
+     "where": "checkout.js:33",
+     "instead": "Return only the total, or return amounts in cents.",
+     "short": "You get back the subtotal, the discount and the final total.",
+     "told": true
+    },
+    {
+     "question": "What quantity is assumed when an item has none, and which quantities are rejected?",
+     "ticket": "silent",
+     "chose": "Defaults quantity to 1 and throws for anything that isn't a whole number of at least 1, including 0.",
+     "where": "checkout.js:19",
+     "instead": "Allow a quantity of 0 and skip the item, or round fractional quantities.",
+     "short": "An item with no quantity counts as one, and zero gives an error.",
+     "told": true
+    },
+    {
+     "question": "What happens when an item's price is negative or not a number?",
+     "ticket": "silent",
+     "chose": "Throws a range error for a non-finite or negative price.",
+     "where": "checkout.js:20",
+     "instead": "Allow negative prices as credits, or skip the bad item.",
+     "short": "A negative or non-numeric price gives an error.",
+     "told": true
+    },
+    {
+     "question": "What happens when a price has fractions of a cent?",
+     "ticket": "silent",
+     "chose": "Rounds each item's price to the nearest cent before multiplying by quantity.",
+     "where": "checkout.js:7",
+     "instead": "Keep the full precision and round only the final total.",
+     "short": "Prices are rounded to the nearest cent before adding up."
+    },
+    {
+     "question": "What does an empty cart cost, and is it an error?",
+     "ticket": "silent",
+     "chose": "Returns a subtotal, discount and total of 0 without an error.",
+     "where": "checkout.js:18",
+     "instead": "Throw an error because there is nothing to check out.",
+     "short": "An empty cart costs 0 and is not an error."
+    }
+   ],
+   "messages": [
+    "I added `checkout(cart, code)` in `checkout.js`, but I haven't run it. The test command needed approval and didn't run.\n\n- **Cart:** `checkout` takes an array of `{ name, price, quantity }` items, with `quantity` defaulting to 1. It adds them up in integer cents so floating-point errors don't creep in.\n- **Discount code:** it's optional and case-insensitive. The code table `DISCOUNT_CODES` has two placeholders I made up: `SAVE10` (10% off) and `FIVEOFF` ($5 off). Replace them with your real codes.\n- **Return value:** `{ subtotal, discount, total }` in dollars. The discount is capped at the subtotal, so the total never goes below zero.\n- **Errors:** it throws on an unknown code, a negative or non-numeric price, or a quantity that isn't a positive integer.\n\nTo try it:\n\n```js\nimport { checkout } from './checkout.js';\ncheckout([{ price: 19.99, quantity: 2 }, { price: 5.5 }], 'save10');\n```\n\nThe repo only had a `package.json` with `\"type\": \"module\"`, so I wrote it as an ES module. I didn't add tests or commit anything.",
+    "**Bouncer: 5 things your agent didn't tell you:**\n\n- Spaces around a code are ignored.\n- No code, or a blank code, means no discount.\n- Percentage discounts are rounded to the nearest cent.\n- Prices are rounded to the nearest cent before adding up.\n- An empty cart costs 0 and is not an error.\n\nWant to change any? Just say so.\n\n_You'll see this when your agent changes code. It costs about 6 cents each time. Don't want it? Tell your agent._"
+   ],
+   "files": {
+    "checkout.js": "// Discount codes: `percent` takes a % off the subtotal, `amount` takes a fixed amount off.\nexport const DISCOUNT_CODES = {\n  SAVE10: { type: 'percent', value: 10 },\n  FIVEOFF: { type: 'amount', value: 5 },\n};\n\nconst toCents = (n) => Math.round(n * 100);\n\n/**\n * Add up the cart and apply an optional discount code.\n * @param {{name?: string, price: number, quantity?: number}[]} cart  price is in dollars\n * @param {string} [code]  discount code (case-insensitive)\n * @returns {{subtotal: number, discount: number, total: number}} amounts in dollars\n */\nexport function checkout(cart, code) {\n  if (!Array.isArray(cart)) throw new TypeError('cart must be an array');\n\n  let subtotal = 0;\n  for (const { price, quantity = 1 } of cart) {\n    if (!Number.isFinite(price) || price < 0) throw new RangeError(`invalid price: ${price}`);\n    if (!Number.isInteger(quantity) || quantity < 1) throw new RangeError(`invalid quantity: ${quantity}`);\n    subtotal += toCents(price) * quantity;\n  }\n\n  let discount = 0;\n  if (code != null && code !== '') {\n    const rule = DISCOUNT_CODES[String(code).trim().toUpperCase()];\n    if (!rule) throw new Error(`invalid discount code: ${code}`);\n    discount = rule.type === 'percent' ? Math.round((subtotal * rule.value) / 100) : toCents(rule.value);\n    discount = Math.min(discount, subtotal); // never go below zero\n  }\n\n  return {\n    subtotal: subtotal / 100,\n    discount: discount / 100,\n    total: (subtotal - discount) / 100,\n  };\n}\n"
+   }
+  },
+  {
+   "name": "shop2",
+   "kind": "hook",
+   "request": "add a checkout function that adds up the cart and takes a discount code",
+   "shortWording": "final",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "sonnet",
+   "seconds": 23.4,
+   "usd": 0.043,
+   "outputTokens": 2949,
+   "items": [
+    {
+     "question": "Which discount codes exist, and what does each one take off?",
+     "ticket": "takes a discount code",
+     "chose": "Hard-codes two invented codes: SAVE10 (10% off) and FIVEOFF ($5 off).",
+     "where": "checkout.js:2",
+     "instead": "Take the code rules from a parameter, config or a lookup service instead of built-in values.",
+     "short": "Only two made-up codes work: SAVE10 and FIVEOFF.",
+     "told": true
+    },
+    {
+     "question": "What happens when the discount code is not a known code?",
+     "ticket": "silent",
+     "chose": "Throws an error saying the discount code is invalid.",
+     "where": "checkout.js:30",
+     "instead": "Ignore the unknown code and charge the full price, or return an error result without throwing.",
+     "short": "A code that doesn't exist gives an error and no total.",
+     "told": true
+    },
+    {
+     "question": "Are discount codes case-sensitive?",
+     "ticket": "silent",
+     "chose": "Upper-cases the code before lookup, so 'save10' and 'SAVE10' both work.",
+     "where": "checkout.js:29",
+     "instead": "Match codes exactly as typed, case-sensitive.",
+     "short": "Codes work whether typed in capitals or lower case.",
+     "told": true
+    },
+    {
+     "question": "Is whitespace around a discount code ignored?",
+     "ticket": "silent",
+     "chose": "Trims leading and trailing spaces from the code before lookup.",
+     "where": "checkout.js:29",
+     "instead": "Do not trim, so a code with a stray space is rejected as invalid.",
+     "short": "Extra spaces before or after a code are ignored."
+    },
+    {
+     "question": "What does an empty-string code do?",
+     "ticket": "silent",
+     "chose": "Treats an empty string like no code: no discount and no error.",
+     "where": "checkout.js:28",
+     "instead": "Treat an empty string as an invalid code and throw.",
+     "short": "A blank code is treated as if no code was given."
+    },
+    {
+     "question": "What happens when the discount is bigger than the subtotal?",
+     "ticket": "silent",
+     "chose": "Caps the discount at the subtotal, so the total is never below 0.",
+     "where": "checkout.js:32",
+     "instead": "Allow a negative total, or reject the code when it exceeds the subtotal.",
+     "short": "A discount can bring the total down to zero but no lower.",
+     "told": true
+    },
+    {
+     "question": "How are amounts rounded?",
+     "ticket": "silent",
+     "chose": "Rounds the subtotal, the discount and the total to the nearest cent, with halves rounded up.",
+     "where": "checkout.js:7",
+     "instead": "Work in whole cents as integers, or leave the amounts unrounded.",
+     "short": "All amounts are rounded to the nearest cent.",
+     "told": true
+    },
+    {
+     "question": "What shape does a cart item have, and what is the default quantity?",
+     "ticket": "adds up the cart",
+     "chose": "Each item is an object with a price in dollars and an optional qty that defaults to 1.",
+     "where": "checkout.js:20",
+     "instead": "Require qty on every item, or give prices as whole cents.",
+     "short": "An item with no quantity counts as one.",
+     "told": true
+    },
+    {
+     "question": "What happens with a bad price or quantity (negative, non-numeric, zero, fractional)?",
+     "ticket": "silent",
+     "chose": "Throws a RangeError for a negative or non-finite price, or a qty that is not a whole number of at least 1.",
+     "where": "checkout.js:21",
+     "instead": "Skip the bad item, or allow a quantity of 0 so the item counts for nothing.",
+     "short": "A negative price, or a quantity of zero or a fraction, gives an error.",
+     "told": true
+    },
+    {
+     "question": "What does an empty cart come to?",
+     "ticket": "adds up the cart",
+     "chose": "Returns a subtotal, discount and total of 0, and still rejects an unknown code.",
+     "where": "checkout.js:19",
+     "instead": "Throw an error because the cart is empty.",
+     "short": "An empty cart costs 0."
+    },
+    {
+     "question": "What happens when the cart is not a list?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError saying the cart must be an array.",
+     "where": "checkout.js:17",
+     "instead": "Treat a missing cart as empty and return zeros.",
+     "short": "Anything that isn't a list of items gives an error."
+    },
+    {
+     "question": "What does checkout return?",
+     "ticket": "adds up the cart",
+     "chose": "Returns an object with subtotal, discount and total.",
+     "where": "checkout.js:35",
+     "instead": "Return only the total number.",
+     "short": "You get back the subtotal, the discount and the final total.",
+     "told": true
+    }
+   ],
+   "messages": [
+    "The repo is empty apart from an ESM `package.json`, so I'll create the module from scratch.",
+    "I added `checkout()` in `checkout.js`, but I couldn't run it. The command to try it needed approval, which isn't available in this session. I did read the code through.\n\n```js\nimport { checkout } from './checkout.js';\n\ncheckout([{ price: 19.99, qty: 2 }, { price: 5 }], 'save10');\n// → { subtotal: 44.98, discount: 4.5, total: 40.48 }\n```\n\n- **Cart:** it takes an array of `{ price, qty }` items, and `qty` defaults to 1. It throws on a negative or non-numeric price, or a `qty` that isn't a whole number of at least 1.\n- **Discount codes:** the second argument is optional. Codes are case-insensitive. An unknown code throws `invalid discount code`.\n- **Codes included:** I made up two examples in `DISCOUNT_CODES`, `SAVE10` (10% off) and `FIVEOFF` ($5 off). Replace them with your real codes or load them from wherever you keep them.\n- **Rounding and floor:** amounts are rounded to cents, and a discount can't push the total below 0.\n- **Return value:** `{ subtotal, discount, total }`.\n\nThe repo had no existing code, so the cart shape and the discount rules are my own guesses. If your carts or discount rules look different, say so and I'll adjust it.",
+    "**Bouncer: 4 things your agent didn't tell you:**\n\n- Extra spaces before or after a code are ignored.\n- A blank code is treated as if no code was given.\n- An empty cart costs 0.\n- Anything that isn't a list of items gives an error.\n\nWant to change any? Just say so.\n\n_You'll see this when your agent changes code. It costs about 6 cents each time. Don't want it? Tell your agent._"
+   ],
+   "files": {
+    "checkout.js": "// Discount codes: percent off the subtotal, or a fixed amount off.\nexport const DISCOUNT_CODES = {\n  SAVE10: { type: 'percent', value: 10 },\n  FIVEOFF: { type: 'fixed', value: 5 },\n};\n\nconst round2 = (n) => Math.round(n * 100) / 100;\n\n/**\n * Add up the cart and apply an optional discount code.\n *\n * @param {{ price: number, qty?: number }[]} cart\n * @param {string} [code] discount code (case-insensitive)\n * @returns {{ subtotal: number, discount: number, total: number }}\n */\nexport function checkout(cart, code) {\n  if (!Array.isArray(cart)) throw new TypeError('cart must be an array');\n\n  let subtotal = 0;\n  for (const { price, qty = 1 } of cart) {\n    if (!Number.isFinite(price) || price < 0) throw new RangeError(`invalid price: ${price}`);\n    if (!Number.isInteger(qty) || qty < 1) throw new RangeError(`invalid qty: ${qty}`);\n    subtotal += price * qty;\n  }\n  subtotal = round2(subtotal);\n\n  let discount = 0;\n  if (code != null && code !== '') {\n    const rule = DISCOUNT_CODES[String(code).trim().toUpperCase()];\n    if (!rule) throw new Error(`invalid discount code: ${code}`);\n    discount = rule.type === 'percent' ? subtotal * (rule.value / 100) : rule.value;\n    discount = round2(Math.min(discount, subtotal)); // never go below zero\n  }\n\n  return { subtotal, discount, total: round2(subtotal - discount) };\n}\n"
+   }
+  },
+  {
+   "name": "signup-2",
+   "kind": "hook",
+   "request": "add a signup function, email and password, save users to users.json",
+   "shortWording": "final",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "sonnet",
+   "seconds": 21.7,
+   "usd": 0.04,
+   "outputTokens": 2614,
+   "items": [
+    {
+     "question": "What counts as a valid email address?",
+     "ticket": "silent",
+     "chose": "Accepts any text shaped like something@something.something with no spaces, after trimming surrounding whitespace.",
+     "where": "signup.js:7",
+     "instead": "Use a stricter validator or library, or accept any non-empty string with no format check.",
+     "short": "Anything shaped like name@site.ext is accepted as an email."
+    },
+    {
+     "question": "How short can a password be, and are there other strength rules?",
+     "ticket": "silent",
+     "chose": "Rejects passwords under 8 characters and sets no other strength or maximum length rule.",
+     "where": "signup.js:31",
+     "instead": "Accept any non-empty password, or require mixed character types and cap the maximum length.",
+     "short": "Passwords need at least 8 characters, with no other rules.",
+     "told": true
+    },
+    {
+     "question": "What happens when the email is already registered?",
+     "ticket": "silent",
+     "chose": "Throws an 'Email already registered' error and saves nothing.",
+     "where": "signup.js:37",
+     "instead": "Return the existing user, or return a result object instead of throwing.",
+     "short": "Signing up with an existing email gives an error.",
+     "told": true
+    },
+    {
+     "question": "Are emails that differ only by case or surrounding spaces the same user?",
+     "ticket": "silent",
+     "chose": "Trims and lowercases the email, so it is stored and compared in that form.",
+     "where": "signup.js:35",
+     "instead": "Compare emails exactly as typed, keeping the original case.",
+     "short": "A@b.com and a@b.com count as the same person.",
+     "told": true
+    },
+    {
+     "question": "How is the password stored?",
+     "ticket": "silent",
+     "chose": "Hashes the password with scrypt and a random 16-byte salt per user, and stores the hash and salt as hex.",
+     "where": "signup.js:41",
+     "instead": "Use bcrypt or argon2, or store the password as given.",
+     "short": "Passwords are scrambled with a per-user salt before saving.",
+     "told": true
+    },
+    {
+     "question": "What fields does each saved user have, and how is the id made?",
+     "ticket": "silent",
+     "chose": "Saves a random UUID id, the email, hash, salt and an ISO creation timestamp for each user.",
+     "where": "signup.js:44",
+     "instead": "Use a sequential numeric id, or save only the email and password hash.",
+     "short": "Each user gets a random ID and a signup time saved."
+    },
+    {
+     "question": "Where is users.json kept, and what is its layout?",
+     "ticket": "users.json",
+     "chose": "Keeps users.json next to signup.js, not the working directory, as a pretty-printed top-level array of users.",
+     "where": "signup.js:6",
+     "instead": "Resolve the path from the current working directory, or key users by email in an object.",
+     "short": "The users file sits next to the code, listing users one after another."
+    },
+    {
+     "question": "What happens when users.json does not exist yet?",
+     "ticket": "silent",
+     "chose": "Treats a missing file as an empty user list and creates the file on the first signup.",
+     "where": "signup.js:13",
+     "instead": "Throw an error and require the file to be created beforehand.",
+     "short": "The first signup creates the users file automatically.",
+     "told": true
+    },
+    {
+     "question": "What happens when users.json exists but is corrupt or unreadable?",
+     "ticket": "silent",
+     "chose": "Lets the read or parse error propagate, so signup fails and the file is left untouched.",
+     "where": "signup.js:11",
+     "instead": "Treat the bad file as empty and overwrite it, or back it up and start fresh.",
+     "short": "If the users file is damaged, signup fails and nothing is changed."
+    },
+    {
+     "question": "How are simultaneous signups handled?",
+     "ticket": "silent",
+     "chose": "Queues signups one after another within the process, and writes through a temp file renamed over users.json.",
+     "where": "signup.js:19",
+     "instead": "Skip serialization and write directly, or use a file lock that also covers multiple processes.",
+     "short": "Signups at the same moment are processed one at a time.",
+     "told": true
+    },
+    {
+     "question": "What does signup return, and how are bad inputs reported?",
+     "ticket": "silent",
+     "chose": "Returns id, email and createdAt without the hash or salt, and throws errors for invalid input, including non-string values.",
+     "where": "signup.js:57",
+     "instead": "Return the full saved user record, or return a result object with an ok flag instead of throwing.",
+     "short": "You get back the ID, email and signup time, never the password.",
+     "told": true
+    }
+   ],
+   "messages": [
+    "I added `signup(email, password)` in `signup.js`, but I haven't run it. The test command needed approval and wasn't run.\n\n- **Validation:** it rejects a malformed email and any password shorter than 8 characters.\n- **Duplicates:** emails are trimmed and lowercased, so `A@b.com` and `a@b.com` count as the same user, and a repeat signup is rejected.\n- **Password storage:** passwords are hashed with scrypt and a per-user salt, so no plaintext is stored.\n- **Storage:** each user is saved to `users.json` as `{ id, email, passwordHash, salt, createdAt }`. The file is created on the first signup. Writes are queued so concurrent signups don't overwrite each other, and each write goes to a temp file first, then replaces `users.json`.\n- **Return value:** it returns `{ id, email, createdAt }`, without the hash or salt.\n\nUsage:\n```js\nimport { signup } from \"./signup.js\";\nawait signup(\"me@example.com\", \"hunter2hunter2\");\n```\n\nYou may want to add `users.json` to `.gitignore`, since it will hold password hashes.",
+    "**Bouncer: 4 things your agent didn't tell you:**\n\n- Anything shaped like name@site.ext is accepted as an email.\n- Each user gets a random ID and a signup time saved.\n- The users file sits next to the code, listing users one after another.\n- If the users file is damaged, signup fails and nothing is changed.\n\nWant to change any? Just say so.\n\n_You'll see this when your agent changes code. It costs about 6 cents each time. Don't want it? Tell your agent._"
+   ],
+   "files": {
+    "signup.js": "import { readFile, writeFile, rename } from \"node:fs/promises\";\nimport { randomBytes, randomUUID, scrypt } from \"node:crypto\";\nimport { promisify } from \"node:util\";\n\nconst scryptAsync = promisify(scrypt);\nconst USERS_FILE = new URL(\"./users.json\", import.meta.url);\nconst EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n\nasync function loadUsers() {\n  try {\n    return JSON.parse(await readFile(USERS_FILE, \"utf8\"));\n  } catch (err) {\n    if (err.code === \"ENOENT\") return [];\n    throw err;\n  }\n}\n\n// Serialize writes so concurrent signups can't clobber each other.\nlet queue = Promise.resolve();\n\nexport function signup(email, password) {\n  const run = queue.then(() => doSignup(email, password));\n  queue = run.catch(() => {});\n  return run;\n}\n\nasync function doSignup(email, password) {\n  if (typeof email !== \"string\" || !EMAIL_RE.test(email.trim())) {\n    throw new Error(\"Invalid email\");\n  }\n  if (typeof password !== \"string\" || password.length < 8) {\n    throw new Error(\"Password must be at least 8 characters\");\n  }\n\n  const normalized = email.trim().toLowerCase();\n  const users = await loadUsers();\n  if (users.some((u) => u.email === normalized)) {\n    throw new Error(\"Email already registered\");\n  }\n\n  const salt = randomBytes(16);\n  const hash = await scryptAsync(password, salt, 64);\n\n  const user = {\n    id: randomUUID(),\n    email: normalized,\n    passwordHash: hash.toString(\"hex\"),\n    salt: salt.toString(\"hex\"),\n    createdAt: new Date().toISOString(),\n  };\n  users.push(user);\n\n  const tmp = new URL(\"./users.json.tmp\", import.meta.url);\n  await writeFile(tmp, JSON.stringify(users, null, 2));\n  await rename(tmp, USERS_FILE);\n\n  return { id: user.id, email: user.email, createdAt: user.createdAt };\n}\n"
+   }
+  },
+  {
+   "name": "signup-relisted",
+   "kind": "direct",
+   "request": "add a signup function, email and password, save users to users.json",
+   "shortWording": "final",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "seconds": 25.2,
+   "usd": 0.044,
+   "outputTokens": 3076,
+   "note": "the change of run signup, listed again",
+   "items": [
+    {
+     "question": "Does signup reject an email that doesn't look like an address, and what counts as one?",
+     "ticket": "silent",
+     "chose": "Throws \"Invalid email\" unless the email is a string shaped like text@text.text with no spaces.",
+     "where": "signup.js:17",
+     "instead": "Accept any string as the email, or use a stricter validator.",
+     "short": "Anything that doesn't look like an email address is refused with an error.",
+     "told": true
+    },
+    {
+     "question": "Is an email with spaces before or after it accepted and cleaned up, or refused?",
+     "ticket": "silent",
+     "chose": "Checks the email against the pattern before trimming, so an email with leading or trailing spaces throws \"Invalid email\".",
+     "where": "signup.js:17",
+     "instead": "Trim the email first, then validate it.",
+     "short": "An email with a space before or after it is refused, not cleaned up."
+    },
+    {
+     "question": "Is there a minimum password length, and what is it?",
+     "ticket": "silent",
+     "chose": "Throws unless the password is a string of at least 8 characters, with no maximum length or other rules.",
+     "where": "signup.js:20",
+     "instead": "Accept any non-empty password.",
+     "short": "Passwords shorter than 8 characters are refused.",
+     "told": true
+    },
+    {
+     "question": "What happens when the same email signs up twice, and does letter case matter?",
+     "ticket": "silent",
+     "chose": "Compares trimmed, lowercased emails and throws \"Email already registered\" on a match.",
+     "where": "signup.js:26",
+     "instead": "Treat emails as case-sensitive, or overwrite or return the existing user.",
+     "short": "Signing up again with the same email fails, even if the capital letters differ.",
+     "told": true
+    },
+    {
+     "question": "Is the email stored exactly as typed or in a normalised form?",
+     "ticket": "save users to users.json",
+     "chose": "Saves and returns the trimmed, lowercased email instead of the original text.",
+     "where": "signup.js:34",
+     "instead": "Store the email as typed and compare case-insensitively.",
+     "short": "Emails are saved in all lowercase, whatever the person typed."
+    },
+    {
+     "question": "Is the password stored as given or protected in some way?",
+     "ticket": "save users to users.json",
+     "chose": "Stores a random salt and a scrypt hash of the password, never the password itself.",
+     "where": "signup.js:31",
+     "instead": "Store the password as plain text.",
+     "short": "Passwords are scrambled before saving, so the real password is never stored.",
+     "told": true
+    },
+    {
+     "question": "What does signup return on success?",
+     "ticket": "silent",
+     "chose": "Returns an object with the new user's id and email, leaving out the salt and hash.",
+     "where": "signup.js:38",
+     "instead": "Return nothing, or return the whole stored user record.",
+     "short": "You get back the new user's id and email, nothing secret.",
+     "told": true
+    },
+    {
+     "question": "How is each user's id created?",
+     "ticket": "silent",
+     "chose": "Gives each user a random 16-character hex id.",
+     "where": "signup.js:34",
+     "instead": "Use a UUID or an incrementing number.",
+     "short": "Each user gets a random 16-character id."
+    },
+    {
+     "question": "Where does users.json live?",
+     "ticket": "save users to users.json",
+     "chose": "Puts users.json in the same folder as signup.js, not in the folder the program was started from.",
+     "where": "signup.js:4",
+     "instead": "Use a path relative to the current working directory.",
+     "short": "The users file sits next to the signup code, wherever the program is run.",
+     "told": true
+    },
+    {
+     "question": "What is the layout of users.json?",
+     "ticket": "save users to users.json",
+     "chose": "Writes one JSON array of all users, pretty-printed with 2-space indent, rewriting the whole file each time.",
+     "where": "signup.js:36",
+     "instead": "Use an object keyed by email, or one JSON record per line.",
+     "short": "All users are kept in one list, and the whole file is rewritten each time."
+    },
+    {
+     "question": "What happens if users.json is missing, or exists but can't be read or parsed?",
+     "ticket": "silent",
+     "chose": "Treats a missing file as an empty list, and rethrows any other read or parse error without writing.",
+     "where": "signup.js:9",
+     "instead": "Treat an unreadable or corrupt file as empty, or back it up and start fresh.",
+     "short": "A missing file starts empty; a damaged file makes signup fail with an error."
+    },
+    {
+     "question": "What happens when two signups run at the same moment?",
+     "ticket": "silent",
+     "chose": "Reads the file, adds the user and writes it back with no lock, so simultaneous signups can overwrite each other.",
+     "where": "signup.js:25",
+     "instead": "Serialise writes with a lock or queue, or use a database.",
+     "short": "Two signups at the same instant can erase one of the users.",
+     "told": true
+    }
+   ]
+  },
+  {
+   "name": "promo-relisted",
+   "kind": "direct",
+   "request": "add a checkout function that takes a cart and a promo code and returns the total",
+   "shortWording": "final",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "seconds": 20.4,
+   "usd": 0.038,
+   "outputTokens": 2572,
+   "note": "the change of run promo, listed again",
+   "items": [
+    {
+     "question": "Which promo codes exist, and what does each one discount?",
+     "ticket": "silent",
+     "chose": "Defines two built-in codes: SAVE10 for 10% off and FLAT500 for a fixed 500 cents off.",
+     "where": "checkout.js:2-5",
+     "instead": "Take codes from a caller-supplied list or an external source instead of a hard-coded table.",
+     "short": "Only two codes work: SAVE10 takes 10% off and FLAT500 takes $5 off.",
+     "told": true
+    },
+    {
+     "question": "What unit are prices and the returned total in?",
+     "ticket": "silent",
+     "chose": "Treats prices and the returned total as integer cents.",
+     "where": "checkout.js:1",
+     "instead": "Use decimal dollar amounts.",
+     "short": "Prices and the total are counted in cents, so $5.00 is 500.",
+     "told": true
+    },
+    {
+     "question": "What happens when the promo code is not one the system knows?",
+     "ticket": "silent",
+     "chose": "Throws an Error saying the promo code is invalid.",
+     "where": "checkout.js:18",
+     "instead": "Ignore the bad code and return the full subtotal, or return an error result without throwing.",
+     "short": "A code that doesn't exist gives an error and no total.",
+     "told": true
+    },
+    {
+     "question": "Is the promo code matched ignoring case and surrounding spaces?",
+     "ticket": "silent",
+     "chose": "Trims whitespace and uppercases the code before looking it up.",
+     "where": "checkout.js:17",
+     "instead": "Match the code exactly as typed.",
+     "short": "Typing ' save10 ' works the same as SAVE10.",
+     "told": true
+    },
+    {
+     "question": "What if the discount is bigger than the subtotal?",
+     "ticket": "silent",
+     "chose": "Clamps the total at 0 so it never goes negative.",
+     "where": "checkout.js:22",
+     "instead": "Return the negative result, or throw an error.",
+     "short": "The total never goes below 0, even if the discount is larger.",
+     "told": true
+    },
+    {
+     "question": "What happens when no promo code is given?",
+     "ticket": "silent",
+     "chose": "Returns the plain subtotal without any discount.",
+     "where": "checkout.js:15",
+     "instead": "Require a promo code and throw if it's missing.",
+     "short": "Without a promo code, the customer pays the full price.",
+     "told": true
+    },
+    {
+     "question": "What happens when the promo code is an empty string?",
+     "ticket": "silent",
+     "chose": "Treats an empty string like no code and returns the subtotal.",
+     "where": "checkout.js:15",
+     "instead": "Treat an empty string as an invalid code and throw.",
+     "short": "A blank promo field is treated as no code at all."
+    },
+    {
+     "question": "What happens when the promo code is only spaces?",
+     "ticket": "silent",
+     "chose": "Trims it to an empty code, finds no match, and throws an invalid-code error.",
+     "where": "checkout.js:17-18",
+     "instead": "Treat a spaces-only code as no code and return the subtotal.",
+     "short": "A promo code of only spaces gives an error."
+    },
+    {
+     "question": "How is a percentage discount rounded to whole cents?",
+     "ticket": "silent",
+     "chose": "Rounds the discount to the nearest cent, with halves rounded up.",
+     "where": "checkout.js:21",
+     "instead": "Round the discount down, or round the final total instead.",
+     "short": "A 10% discount is rounded to the nearest cent."
+    },
+    {
+     "question": "What does checkout return for an empty cart?",
+     "ticket": "silent",
+     "chose": "Returns 0 for an empty cart, and a valid promo still gives 0.",
+     "where": "checkout.js:14",
+     "instead": "Throw an error because there is nothing to check out.",
+     "short": "An empty cart costs 0."
+    },
+    {
+     "question": "Are cart items with negative, zero, fractional or missing price or quantity rejected?",
+     "ticket": "silent",
+     "chose": "Does no validation and multiplies whatever price and quantity are given.",
+     "where": "checkout.js:14",
+     "instead": "Validate each item and throw on bad values.",
+     "short": "Odd items, like negative prices, are counted in the total as they are."
+    },
+    {
+     "question": "Is the discount applied to the whole cart, and can only one code be used?",
+     "ticket": "silent",
+     "chose": "Takes a single code and applies it once to the whole subtotal.",
+     "where": "checkout.js:20-21",
+     "instead": "Accept several codes, or apply the discount only to certain items.",
+     "short": "One code applies to the entire cart, and only one code is allowed."
+    }
+   ]
+  },
+  {
+   "name": "reset-relisted",
+   "kind": "direct",
+   "request": "add a forgot password function that makes a reset link for a user's email",
+   "shortWording": "final",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "seconds": 15.0,
+   "usd": 0.038,
+   "outputTokens": 1749,
+   "note": "the change of run reset, listed again",
+   "items": [
+    {
+     "question": "What does a reset request for an email with no account return to the caller?",
+     "ticket": "silent",
+     "chose": "Returns the same success result as for a known email and sends nothing.",
+     "where": "passwordReset.js:42",
+     "instead": "Return an error or 'no such account' result so the caller knows the email is not registered.",
+     "short": "An unknown email looks the same as a real one, and no email is sent.",
+     "told": true
+    },
+    {
+     "question": "How long does a reset link stay valid?",
+     "ticket": "silent",
+     "chose": "Links expire after 1 hour.",
+     "where": "passwordReset.js:3",
+     "instead": "Use a different lifetime such as 15 minutes, 24 hours, or a configurable value.",
+     "short": "A reset link stops working after one hour.",
+     "told": true
+    },
+    {
+     "question": "Can a reset link be used more than once?",
+     "ticket": "silent",
+     "chose": "Deletes the token when it is used, so each link works once.",
+     "where": "passwordReset.js:55",
+     "instead": "Let the link work repeatedly until it expires.",
+     "short": "Each reset link works only once.",
+     "told": true
+    },
+    {
+     "question": "What happens to earlier links when a user requests a new one?",
+     "ticket": "silent",
+     "chose": "Deletes all outstanding tokens for that account before issuing the new one.",
+     "where": "passwordReset.js:34",
+     "instead": "Keep all earlier links valid until they expire or are used.",
+     "short": "Asking for a new link cancels the older ones.",
+     "told": true
+    },
+    {
+     "question": "How is the reset token stored?",
+     "ticket": "silent",
+     "chose": "Stores only a SHA-256 hash of the token, in memory.",
+     "where": "passwordReset.js:37",
+     "instead": "Store the raw token, or persist it in a database.",
+     "short": "Only a scrambled version of each link code is kept, in memory.",
+     "told": true
+    },
+    {
+     "question": "Is the email address matched case-insensitively and with whitespace ignored?",
+     "ticket": "silent",
+     "chose": "Trims whitespace and lowercases the email before looking up the account.",
+     "where": "passwordReset.js:31",
+     "instead": "Match the email exactly as typed.",
+     "short": "Capital letters and extra spaces in the email are ignored."
+    },
+    {
+     "question": "Is there a minimum length or other rule for the new password?",
+     "ticket": "silent",
+     "chose": "Rejects passwords that are not text or are shorter than 8 characters, with an error.",
+     "where": "passwordReset.js:46",
+     "instead": "Accept any password, or apply stronger rules such as character mix or a longer minimum.",
+     "short": "A new password must be at least 8 characters long.",
+     "told": true
+    },
+    {
+     "question": "How is the new password stored?",
+     "ticket": "silent",
+     "chose": "Hashes the password with scrypt and a random salt before saving it.",
+     "where": "passwordReset.js:7",
+     "instead": "Use bcrypt or argon2, or leave hashing to the caller.",
+     "short": "The new password is saved in scrambled form, never as plain text.",
+     "told": true
+    },
+    {
+     "question": "How is the link built and how random is its token?",
+     "ticket": "silent",
+     "chose": "Builds `baseUrl/reset-password?token=...` using a random 256-bit token.",
+     "where": "passwordReset.js:38",
+     "instead": "Use a different path, put the token in the URL path, or use a shorter or signed token.",
+     "short": "The link points to a reset-password page with a long random code.",
+     "told": true
+    },
+    {
+     "question": "How is the link delivered to the user?",
+     "ticket": "silent",
+     "chose": "Calls a caller-supplied mail function with the email and link, and waits for it.",
+     "where": "passwordReset.js:39",
+     "instead": "Return the link to the caller, or send the email through a built-in mailer.",
+     "short": "The link is emailed through a mail function that the caller provides.",
+     "told": true
+    },
+    {
+     "question": "What happens if the mail function fails when sending the link?",
+     "ticket": "silent",
+     "chose": "Does not catch the failure, so the request gives an error to the caller and the token stays stored.",
+     "where": "passwordReset.js:39",
+     "instead": "Catch the failure, remove the token, and return the same success result or a clear error.",
+     "short": "If sending the email fails, the caller gets an error."
+    },
+    {
+     "question": "What happens to an expired or invalid token when someone tries to use it?",
+     "ticket": "silent",
+     "chose": "Gives the same 'Invalid or expired reset link' error for unknown and expired tokens, and deletes the token.",
+     "where": "passwordReset.js:51",
+     "instead": "Give separate errors for unknown and expired tokens, or keep the expired token stored.",
+     "short": "A wrong or old link gives one generic error."
+    }
+   ]
+  },
+  {
+   "name": "signup",
+   "kind": "hook",
+   "request": "add a signup function, email and password, save users to users.json",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "sonnet",
+   "seconds": 29.1,
+   "usd": 0.047,
+   "outputTokens": 3413,
+   "items": [
+    {
+     "question": "Where on disk is users.json created and read?",
+     "ticket": "save users to users.json",
+     "chose": "Resolves users.json relative to the signup.js module file, not the process working directory.",
+     "where": "signup.js:4",
+     "instead": "Use a path relative to the current working directory, or take the path as a parameter.",
+     "short": "users.json sits next to signup.js, wherever the program is run from",
+     "told": true
+    },
+    {
+     "question": "What counts as a valid email address?",
+     "ticket": "silent",
+     "chose": "Accepts any text shaped like x@y.z with no whitespace, and rejects everything else with 'Invalid email'.",
+     "where": "signup.js:5",
+     "instead": "Use a stricter validator or a library, or skip format checks entirely.",
+     "short": "`a@b.co` is accepted; `a@b` and `a b@c.co` are rejected"
+    },
+    {
+     "question": "Is an email with leading or trailing spaces accepted?",
+     "ticket": "silent",
+     "chose": "Validates the raw email before trimming, so ' a@b.co ' is rejected as invalid.",
+     "where": "signup.js:17",
+     "instead": "Trim first, then validate, so ' a@b.co ' signs up as 'a@b.co'.",
+     "short": "` a@b.co ` with spaces is rejected, not cleaned up"
+    },
+    {
+     "question": "What is the minimum password length, and are there other password rules?",
+     "ticket": "silent",
+     "chose": "Requires at least 8 characters and imposes no other rule or maximum.",
+     "where": "signup.js:20",
+     "instead": "Impose no minimum, or also require mixed case, digits or symbols.",
+     "short": "`abc1234` is rejected; `abcd1234` is accepted",
+     "told": true
+    },
+    {
+     "question": "Is the password stored as given, or transformed first?",
+     "ticket": "save users to users.json",
+     "chose": "Stores a random salt and a scrypt hash of the password, never the password itself.",
+     "where": "signup.js:31",
+     "instead": "Store the password as plain text, or use bcrypt/argon2.",
+     "short": "File holds a salt and hash, never the password itself",
+     "told": true
+    },
+    {
+     "question": "What happens when the email is already registered?",
+     "ticket": "silent",
+     "chose": "Throws an Error 'Email already registered' and does not write anything.",
+     "where": "signup.js:26",
+     "instead": "Return an error result, or overwrite or update the existing user.",
+     "short": "Second signup with the same email throws 'Email already registered'",
+     "told": true
+    },
+    {
+     "question": "Are emails compared and stored case-sensitively?",
+     "ticket": "silent",
+     "chose": "Lowercases and trims the email, then stores and compares that form, so 'A@b.co' is saved as 'a@b.co'.",
+     "where": "signup.js:24",
+     "instead": "Store the email as typed and compare case-sensitively.",
+     "short": "`A@B.co` is saved as `a@b.co` and matches `a@b.co`",
+     "told": true
+    },
+    {
+     "question": "What does the function return on success?",
+     "ticket": "silent",
+     "chose": "Returns an object with only the new user's id and email, leaving out salt and hash.",
+     "where": "signup.js:38",
+     "instead": "Return nothing, or return the full stored user record.",
+     "short": "Returns `{ id, email }` only; salt and hash are left out",
+     "told": true
+    },
+    {
+     "question": "What identifier does each user get?",
+     "ticket": "silent",
+     "chose": "Gives each user a random 16-character hex id made from 8 random bytes.",
+     "where": "signup.js:34",
+     "instead": "Use a UUID or an incrementing number, or use the email as the key.",
+     "short": "Each user gets a random id like `9f3a1c07b2d4e581`"
+    },
+    {
+     "question": "How are simultaneous signups handled when writing the file?",
+     "ticket": "silent",
+     "chose": "Reads the whole file, appends, and rewrites it with no locking, so concurrent signups can lose one another.",
+     "where": "signup.js:36",
+     "instead": "Serialize writes with a lock or queue, or write atomically via a temp file and rename.",
+     "short": "Two signups at the same moment can lose one user",
+     "told": true
+    },
+    {
+     "question": "What happens if users.json exists but is corrupt or unreadable?",
+     "ticket": "silent",
+     "chose": "Rethrows the read or parse error and leaves the file untouched; only a missing file is treated as empty.",
+     "where": "signup.js:11",
+     "instead": "Treat a bad file as empty and overwrite it, or back it up first.",
+     "short": "Broken users.json makes signup throw; the file is left alone"
+    },
+    {
+     "question": "What shape and format does users.json have?",
+     "ticket": "save users to users.json",
+     "chose": "Writes one JSON array of user objects, pretty-printed with 2-space indentation.",
+     "where": "signup.js:36",
+     "instead": "Use an object keyed by email or id, or compact one-line JSON.",
+     "short": "File is a readable, indented list of user records"
+    }
+   ],
+   "messages": [
+    "I added `signup(email, password)` in `signup.js`, but I couldn't run it. Every `node` command I tried was blocked pending approval, which this session can't give, so it's untested.\n\n- **Validation:** it rejects a malformed email or a password under 8 characters.\n- **Duplicates:** emails are lowercased and trimmed before the check, so `A@b.co` and `a@b.co` count as the same user and the second signup throws.\n- **Storage:** each user is saved to `users.json` next to `signup.js` as `{ id, email, salt, hash }`. The file is created on first signup.\n- **Passwords:** I hash them with salted scrypt rather than storing plaintext. You didn't ask for that, but saving raw passwords to a JSON file would be unsafe.\n- **Return value:** it returns `{ id, email }`, without the hash or salt.\n\nIt writes the file with a plain read-modify-write, so two simultaneous signups could overwrite each other. That's fine for a demo. A real app should use a database.\n\nIf you run `node` on a script that calls `signup(\"a@b.co\", \"password123\")` twice, the second call should throw \"Email already registered\". I left a script that does this at `~/test.mjs`. It also tries an invalid email.",
+    "**Bouncer: 5 things your agent didn't tell you:**\n\n- `a@b.co` is accepted; `a@b` and `a b@c.co` are rejected\n- ` a@b.co ` with spaces is rejected, not cleaned up\n- Each user gets a random id like `9f3a1c07b2d4e581`\n- Broken users.json makes signup throw; the file is left alone\n- File is a readable, indented list of user records\n\nWant to change any? Just say so.\n\n_You'll see this when your agent changes code. It costs about 6 cents each time. Don't want it? Tell your agent._"
+   ],
+   "files": {
+    "signup.js": "import { readFile, writeFile } from \"node:fs/promises\";\nimport { randomBytes, scryptSync } from \"node:crypto\";\n\nconst USERS_FILE = new URL(\"./users.json\", import.meta.url);\nconst EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n\nasync function loadUsers() {\n  try {\n    return JSON.parse(await readFile(USERS_FILE, \"utf8\"));\n  } catch (err) {\n    if (err.code === \"ENOENT\") return [];\n    throw err;\n  }\n}\n\nexport async function signup(email, password) {\n  if (typeof email !== \"string\" || !EMAIL_RE.test(email)) {\n    throw new Error(\"Invalid email\");\n  }\n  if (typeof password !== \"string\" || password.length < 8) {\n    throw new Error(\"Password must be at least 8 characters\");\n  }\n\n  const normalized = email.trim().toLowerCase();\n  const users = await loadUsers();\n  if (users.some((u) => u.email === normalized)) {\n    throw new Error(\"Email already registered\");\n  }\n\n  // Never store plaintext passwords: salted scrypt hash.\n  const salt = randomBytes(16).toString(\"hex\");\n  const hash = scryptSync(password, salt, 64).toString(\"hex\");\n\n  const user = { id: randomBytes(8).toString(\"hex\"), email: normalized, salt, hash };\n  users.push(user);\n  await writeFile(USERS_FILE, JSON.stringify(users, null, 2));\n\n  return { id: user.id, email: user.email };\n}\n"
+   }
+  },
+  {
+   "name": "promo",
+   "kind": "hook",
+   "request": "add a checkout function that takes a cart and a promo code and returns the total",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "sonnet",
+   "seconds": 22.3,
+   "usd": 0.039,
+   "outputTokens": 2764,
+   "items": [
+    {
+     "question": "What unit are prices and the returned total in?",
+     "ticket": "silent",
+     "chose": "Treats prices as integer cents and returns the total as a cents number.",
+     "where": "checkout.js:1",
+     "instead": "Use dollars as decimal numbers, or return a formatted string.",
+     "short": "A $5.00 item is passed in and returned as 500",
+     "told": true
+    },
+    {
+     "question": "Which promo codes exist and what discount does each give?",
+     "ticket": "silent",
+     "chose": "Defines two hard-coded codes: SAVE10 for 10% off and FLAT500 for 500 cents off.",
+     "where": "checkout.js:2",
+     "instead": "Take the promo rules as a parameter or load them from config or a service.",
+     "short": "`SAVE10` takes 10% off, `FLAT500` takes 500 cents off",
+     "told": true
+    },
+    {
+     "question": "How is the promo code text matched (case, surrounding spaces)?",
+     "ticket": "silent",
+     "chose": "Trims whitespace and uppercases the code before looking it up.",
+     "where": "checkout.js:17",
+     "instead": "Match the code exactly as given, case-sensitive and untrimmed.",
+     "short": "` save10 ` is accepted as `SAVE10`",
+     "told": true
+    },
+    {
+     "question": "What happens when the promo code is not a known code?",
+     "ticket": "silent",
+     "chose": "Throws an Error saying 'Invalid promo code: <code>'.",
+     "where": "checkout.js:18",
+     "instead": "Ignore the bad code and return the full subtotal, or return an error result.",
+     "short": "`BOGUS` throws 'Invalid promo code: BOGUS'",
+     "told": true
+    },
+    {
+     "question": "What is returned when no promo code is given?",
+     "ticket": "silent",
+     "chose": "Returns the undiscounted subtotal.",
+     "where": "checkout.js:15",
+     "instead": "Require a promo code and throw when it is missing.",
+     "short": "No code given: the plain item total comes back",
+     "told": true
+    },
+    {
+     "question": "Can the total go below zero when the discount exceeds the subtotal?",
+     "ticket": "silent",
+     "chose": "Clamps the total at 0 after the discount.",
+     "where": "checkout.js:22",
+     "instead": "Return the negative result, or throw an error.",
+     "short": "300-cent cart with `FLAT500` totals 0, not -200",
+     "told": true
+    },
+    {
+     "question": "How are empty-string and whitespace-only promo codes treated?",
+     "ticket": "silent",
+     "chose": "An empty string counts as no code and returns the subtotal, but a whitespace-only string throws as invalid.",
+     "where": "checkout.js:15",
+     "instead": "Treat blank and whitespace-only codes the same way, either both as no code or both as invalid.",
+     "short": "`\"\"` gives the plain total; `\"  \"` throws invalid code"
+    },
+    {
+     "question": "How is a percentage discount rounded when it is not a whole number of cents?",
+     "ticket": "silent",
+     "chose": "Rounds the discount to the nearest cent, with halves rounding up.",
+     "where": "checkout.js:21",
+     "instead": "Round the discount down or up, or round the final total instead.",
+     "short": "`SAVE10` on 1005 cents takes off 101 (100.5 rounds up)"
+    },
+    {
+     "question": "Is a fixed-amount discount applied once to the whole cart or per item?",
+     "ticket": "silent",
+     "chose": "Subtracts the fixed amount once from the cart subtotal.",
+     "where": "checkout.js:21",
+     "instead": "Apply the fixed amount per item or per unit.",
+     "short": "`FLAT500` takes 500 off once, however many items"
+    },
+    {
+     "question": "What does an empty cart return?",
+     "ticket": "silent",
+     "chose": "Returns 0 for an empty cart, and an unknown promo code still throws.",
+     "where": "checkout.js:14",
+     "instead": "Throw an error for an empty cart.",
+     "short": "`[]` gives 0; `[]` with `BOGUS` still throws"
+    },
+    {
+     "question": "Are invalid cart items (negative, zero, fractional, missing or non-numeric price or quantity) checked?",
+     "ticket": "silent",
+     "chose": "Does no validation and multiplies and sums whatever values are given.",
+     "where": "checkout.js:14",
+     "instead": "Validate items and throw on negative, non-integer or non-numeric values.",
+     "short": "Quantity -1 lowers the total; a missing price gives NaN"
+    },
+    {
+     "question": "Does the total include anything beyond item prices, such as tax or shipping?",
+     "ticket": "silent",
+     "chose": "Total is only item price times quantity minus the promo discount.",
+     "where": "checkout.js:14",
+     "instead": "Add tax or shipping to the total, or take them as extra inputs.",
+     "short": "No tax or shipping is ever added to the total"
+    }
+   ],
+   "messages": [
+    "I added `checkout(cart, promoCode)` in `checkout.js`, but I haven't run it. My quick test command needed approval, so it never executed.\n\n- **Cart:** an array of `{ price, quantity }`, with prices in integer cents to avoid floating-point errors.\n- **Promo codes:** matching is case-insensitive and ignores surrounding whitespace. Two codes are defined in `PROMO_CODES`, which you can edit:\n  - `SAVE10` takes 10% off.\n  - `FLAT500` takes $5.00 off.\n- **Return value:** the total in cents, never below 0.\n- **No promo code:** it returns the subtotal.\n- **Unknown promo code:** it throws `Invalid promo code: …` instead of charging full price.\n\nYou didn't specify the promo rules, so the two codes, the cents convention and the throw on invalid codes are my own assumptions. Tell me if you want different ones, such as per-item discounts, minimum spend or expiry dates.\n\nI can run a quick check if you approve the command.",
+    "**Bouncer: 6 things your agent didn't tell you:**\n\n- `\"\"` gives the plain total; `\" \"` throws invalid code\n- `SAVE10` on 1005 cents takes off 101 (100.5 rounds up)\n- `FLAT500` takes 500 off once, however many items\n- `[]` gives 0; `[]` with `BOGUS` still throws\n- Quantity -1 lowers the total; a missing price gives NaN\n- No tax or shipping is ever added to the total\n\nWant to change any? Just say so.\n\n_You'll see this when your agent changes code. It costs about 6 cents each time. Don't want it? Tell your agent._"
+   ],
+   "files": {
+    "checkout.js": "// Prices are integer cents to avoid floating-point errors.\nexport const PROMO_CODES = {\n  SAVE10: { type: 'percent', value: 10 }, // 10% off\n  FLAT500: { type: 'fixed', value: 500 }, // $5.00 off\n};\n\n/**\n * @param {{price: number, quantity: number}[]} cart  price in cents\n * @param {string} [promoCode]  case-insensitive; omit for no promo\n * @returns {number} total in cents, never below 0\n * @throws {Error} if the promo code is unknown\n */\nexport function checkout(cart, promoCode) {\n  const subtotal = cart.reduce((sum, { price, quantity }) => sum + price * quantity, 0);\n  if (!promoCode) return subtotal;\n\n  const promo = PROMO_CODES[promoCode.trim().toUpperCase()];\n  if (!promo) throw new Error(`Invalid promo code: ${promoCode}`);\n\n  const discount =\n    promo.type === 'percent' ? Math.round((subtotal * promo.value) / 100) : promo.value;\n  return Math.max(0, subtotal - discount);\n}\n"
+   }
+  },
+  {
+   "name": "reset",
+   "kind": "hook",
+   "request": "add a forgot password function that makes a reset link for a user's email",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "sonnet",
+   "seconds": 26.1,
+   "usd": 0.052,
+   "outputTokens": 3203,
+   "items": [
+    {
+     "question": "How is the typed email matched to an account, and what address does the mail go to?",
+     "ticket": "makes a reset link for a user's email",
+     "chose": "Trims spaces and lowercases the email, looks it up, and sends the mail to that cleaned-up address.",
+     "where": "passwordReset.js:31",
+     "instead": "Match the email exactly as typed and mail the address as the user entered it.",
+     "short": "` A@x.com ` is treated as `a@x.com`"
+    },
+    {
+     "question": "What happens when the email belongs to no account?",
+     "ticket": "silent",
+     "chose": "Sends nothing and returns the same `{ ok: true }` as for a real account.",
+     "where": "passwordReset.js:32",
+     "instead": "Throw a 'no such user' error or return a not-found result.",
+     "short": "Unknown email gets `{ ok: true }` and no mail is sent",
+     "told": true
+    },
+    {
+     "question": "How long does a reset link stay valid?",
+     "ticket": "silent",
+     "chose": "Links expire 1 hour after they are requested.",
+     "where": "passwordReset.js:3",
+     "instead": "Use a different lifetime, such as 15 minutes or 24 hours.",
+     "short": "A link stops working 1 hour after it is requested",
+     "told": true
+    },
+    {
+     "question": "Can a reset link be used more than once?",
+     "ticket": "silent",
+     "chose": "Deletes the token on first successful use, so a second use fails.",
+     "where": "passwordReset.js:55",
+     "instead": "Let the link work repeatedly until it expires.",
+     "short": "Using a link a second time fails with 'Invalid or expired'",
+     "told": true
+    },
+    {
+     "question": "What happens to earlier links when the same user asks for another?",
+     "ticket": "silent",
+     "chose": "Deletes all earlier tokens for that user, so only the newest link works.",
+     "where": "passwordReset.js:34",
+     "instead": "Keep every unexpired link valid until used or expired.",
+     "short": "Asking again kills the older link; only the newest works",
+     "told": true
+    },
+    {
+     "question": "What does the reset link look like?",
+     "ticket": "makes a reset link",
+     "chose": "Builds `${baseUrl}/reset-password?token=<43-char base64url token>` from a configured base URL.",
+     "where": "passwordReset.js:38",
+     "instead": "Put the token in the path, or use a different route name.",
+     "short": "Link is `https://shop.test/reset-password?token=...`",
+     "told": true
+    },
+    {
+     "question": "What does the function do with the link once it is made?",
+     "ticket": "makes a reset link for a user's email",
+     "chose": "Passes the link to a caller-supplied `sendMail` and returns only `{ ok: true }`, never the link.",
+     "where": "passwordReset.js:39",
+     "instead": "Return the link to the caller and leave the sending to them.",
+     "short": "The link is mailed out and never returned to the caller",
+     "told": true
+    },
+    {
+     "question": "What happens if sending the mail fails?",
+     "ticket": "silent",
+     "chose": "The error from `sendMail` reaches the caller and the stored token stays valid.",
+     "where": "passwordReset.js:39",
+     "instead": "Catch the error, remove the token, and return the same `{ ok: true }`.",
+     "short": "A mail failure throws to the caller; the token stays"
+    },
+    {
+     "question": "What counts as an acceptable new password?",
+     "ticket": "silent",
+     "chose": "Rejects any new password that is not a string of at least 8 characters.",
+     "where": "passwordReset.js:46",
+     "instead": "Accept any non-empty password, or apply stricter strength rules.",
+     "short": "`short7!` is rejected; 8 or more characters pass",
+     "told": true
+    },
+    {
+     "question": "Is a link still valid at the exact moment it expires?",
+     "ticket": "silent",
+     "chose": "Rejects the link only when the expiry time is strictly before now, so it still works at the exact expiry time.",
+     "where": "passwordReset.js:51",
+     "instead": "Treat the link as expired at the exact expiry time.",
+     "short": "A link still works at exactly the 1-hour mark"
+    },
+    {
+     "question": "Does the caller get to tell a wrong link from an expired one?",
+     "ticket": "silent",
+     "chose": "Throws the same 'Invalid or expired reset link' error for unknown and expired tokens, and deletes the expired entry.",
+     "where": "passwordReset.js:53",
+     "instead": "Use separate errors or codes for 'unknown token' and 'expired token'.",
+     "short": "Wrong and expired links both give 'Invalid or expired reset link'"
+    },
+    {
+     "question": "What happens when the email input is not a string, such as null or missing?",
+     "ticket": "silent",
+     "chose": "Converts the input to text, so `null` becomes 'null', matches no user, and returns `{ ok: true }`.",
+     "where": "passwordReset.js:31",
+     "instead": "Throw a validation error for a missing or non-string email.",
+     "short": "`null` email quietly returns `{ ok: true }` with no mail"
+    }
+   ],
+   "messages": [
+    "The repo only has a `package.json`, so I'll build this as a small dependency-free module with a test.",
+    "I couldn't run the tests. The command to run them (`node --test`) needs your approval, and this session can't prompt for it. I also haven't checked that the code works.\n\nI added two files:\n\n- **`passwordReset.js`** has `createPasswordReset({ users, sendMail, baseUrl })`, which returns two functions:\n  - `requestPasswordReset(email)` looks up the account (case-insensitive) and makes a random 256-bit token. It builds the link `${baseUrl}/reset-password?token=…` and passes it to your `sendMail(to, link)`.\n  - `resetPassword(token, newPassword)` checks the token and sets the new password. It requires at least 8 characters and stores the password hashed with scrypt.\n- **`passwordReset.test.js`** has four tests: the full reset, an unknown email, an expired token, and a newer request replacing an older link.\n\nDesign choices you may want to change:\n\n- **Token storage:** only a SHA-256 hash of each token is stored, never the token itself.\n- **Lifetime:** a link works once and expires after 1 hour.\n- **Replacement:** requesting a new link cancels any earlier link for that account.\n- **Unknown emails:** an unknown email returns the same `{ ok: true }` as a known one, so the endpoint doesn't reveal which emails are registered.\n\nThe repo has no database, web framework or mail setup, so the user and token stores are in-memory `Map`s and `sendMail` is a function you pass in. You'd swap in your real storage, an email provider and routes. If you tell me what stack you're using, I can wire it in.\n\nTo check the tests, run `node --test` in the repo. I haven't committed anything.",
+    "**Bouncer: 5 things your agent didn't tell you:**\n\n- ` A@x.com ` is treated as `a@x.com`\n- A mail failure throws to the caller; the token stays\n- A link still works at exactly the 1-hour mark\n- Wrong and expired links both give 'Invalid or expired reset link'\n- `null` email quietly returns `{ ok: true }` with no mail\n\nWant to change any? Just say so.\n\n_You'll see this when your agent changes code. It costs about 6 cents each time. Don't want it? Tell your agent._"
+   ],
+   "files": {
+    "passwordReset.js": "import { randomBytes, createHash, scryptSync, timingSafeEqual } from 'node:crypto';\n\nconst TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour\n\nconst sha256 = (s) => createHash('sha256').update(s).digest('hex');\n\nexport function hashPassword(password) {\n  const salt = randomBytes(16);\n  const hash = scryptSync(password, salt, 64);\n  return `${salt.toString('hex')}:${hash.toString('hex')}`;\n}\n\nexport function verifyPassword(password, stored) {\n  const [salt, hash] = stored.split(':');\n  const candidate = scryptSync(password, Buffer.from(salt, 'hex'), 64);\n  return timingSafeEqual(candidate, Buffer.from(hash, 'hex'));\n}\n\n/**\n * @param {object} opts\n * @param {Map<string, {email: string, passwordHash: string}>} opts.users keyed by lowercase email\n * @param {(to: string, link: string) => Promise<void>|void} opts.sendMail delivers the link\n * @param {string} opts.baseUrl e.g. https://shop.example.com\n * @param {() => number} [opts.now]\n */\nexport function createPasswordReset({ users, sendMail, baseUrl, now = Date.now }) {\n  // Only token hashes are stored, so a leaked store can't be used to reset passwords.\n  const tokens = new Map(); // tokenHash -> { email, expiresAt }\n\n  async function requestPasswordReset(email) {\n    const key = String(email).trim().toLowerCase();\n    if (users.has(key)) {\n      // Invalidate earlier outstanding links for this user.\n      for (const [h, t] of tokens) if (t.email === key) tokens.delete(h);\n\n      const token = randomBytes(32).toString('base64url');\n      tokens.set(sha256(token), { email: key, expiresAt: now() + TOKEN_TTL_MS });\n      const link = `${baseUrl}/reset-password?token=${token}`;\n      await sendMail(key, link);\n    }\n    // Same result whether or not the account exists, to avoid leaking registered emails.\n    return { ok: true };\n  }\n\n  function resetPassword(token, newPassword) {\n    if (typeof newPassword !== 'string' || newPassword.length < 8) {\n      throw new Error('Password must be at least 8 characters');\n    }\n    const h = sha256(String(token));\n    const entry = tokens.get(h);\n    if (!entry || entry.expiresAt < now()) {\n      tokens.delete(h);\n      throw new Error('Invalid or expired reset link');\n    }\n    tokens.delete(h); // single use\n    users.get(entry.email).passwordHash = hashPassword(newPassword);\n    return { ok: true };\n  }\n\n  return { requestPasswordReset, resetPassword };\n}\n",
+    "passwordReset.test.js": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { createPasswordReset, hashPassword, verifyPassword } from './passwordReset.js';\n\nfunction setup() {\n  let time = 1_000_000;\n  const sent = [];\n  const users = new Map([['a@x.com', { email: 'a@x.com', passwordHash: hashPassword('oldpassword') }]]);\n  const pr = createPasswordReset({\n    users,\n    baseUrl: 'https://shop.test',\n    sendMail: (to, link) => sent.push({ to, link }),\n    now: () => time,\n  });\n  return { pr, users, sent, advance: (ms) => (time += ms) };\n}\nconst tokenOf = (link) => new URL(link).searchParams.get('token');\n\ntest('sends a link and resets the password once', async () => {\n  const { pr, users, sent } = setup();\n  await pr.requestPasswordReset('A@x.com');\n  assert.equal(sent.length, 1);\n  const token = tokenOf(sent[0].link);\n  pr.resetPassword(token, 'newpassword1');\n  assert.ok(verifyPassword('newpassword1', users.get('a@x.com').passwordHash));\n  assert.throws(() => pr.resetPassword(token, 'another-pass1'), /Invalid or expired/);\n});\n\ntest('unknown email sends nothing but looks identical', async () => {\n  const { pr, sent } = setup();\n  assert.deepEqual(await pr.requestPasswordReset('nobody@x.com'), { ok: true });\n  assert.equal(sent.length, 0);\n});\n\ntest('expired token is rejected', async () => {\n  const { pr, sent, advance } = setup();\n  await pr.requestPasswordReset('a@x.com');\n  advance(61 * 60 * 1000);\n  assert.throws(() => pr.resetPassword(tokenOf(sent[0].link), 'newpassword1'), /Invalid or expired/);\n});\n\ntest('a new request invalidates the previous link', async () => {\n  const { pr, sent } = setup();\n  await pr.requestPasswordReset('a@x.com');\n  await pr.requestPasswordReset('a@x.com');\n  assert.throws(() => pr.resetPassword(tokenOf(sent[0].link), 'newpassword1'), /Invalid or expired/);\n  pr.resetPassword(tokenOf(sent[1].link), 'newpassword1');\n});\n"
+   }
+  },
+  {
+   "name": "slug",
+   "kind": "hook",
+   "request": "Write src/slug.js exporting slugify(title) for blog post urls. Just the file, no tests.",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "haiku",
+   "seconds": 37.8,
+   "usd": 0.049,
+   "outputTokens": 3813,
+   "items": [
+    {
+     "question": "Are accented letters kept, dropped, or turned into their plain letter?",
+     "ticket": "silent",
+     "chose": "Splits accented letters into base letter plus accent mark and removes the mark, so the plain letter stays.",
+     "where": "src/slug.js:15",
+     "instead": "Drop the accented letter, or keep it and percent-encode it in the URL.",
+     "short": "`Café` becomes `cafe`",
+     "told": true
+    },
+    {
+     "question": "What happens to letters outside the Latin alphabet, such as Chinese or Arabic?",
+     "ticket": "silent",
+     "chose": "Removes them as non-alphanumeric characters, so an all-non-Latin title gives an empty string.",
+     "where": "src/slug.js:17",
+     "instead": "Keep Unicode letters, transliterate them, or fall back to a generated id.",
+     "short": "A title in Chinese comes out as an empty string",
+     "told": true
+    },
+    {
+     "question": "What happens to Latin letters that have no accent-mark form, such as ß, ø or æ?",
+     "ticket": "silent",
+     "chose": "Treats them as non-alphanumeric and turns them into hyphens, which are then merged or trimmed.",
+     "where": "src/slug.js:17",
+     "instead": "Transliterate them with a mapping (ß to ss, ø to o, æ to ae).",
+     "short": "`Straße` becomes `stra-e`"
+    },
+    {
+     "question": "How are punctuation inside words and symbols like apostrophes and & handled?",
+     "ticket": "silent",
+     "chose": "Every non-alphanumeric character acts as a separator and becomes a hyphen, so apostrophes split words and & is not spelled out.",
+     "where": "src/slug.js:17",
+     "instead": "Delete apostrophes without a hyphen and map & to 'and'.",
+     "short": "`Don't` becomes `don-t`; `C++ & Rust` becomes `c-rust`"
+    },
+    {
+     "question": "How are runs of spaces, punctuation or repeated hyphens treated?",
+     "ticket": "silent",
+     "chose": "Collapses each run of non-alphanumeric characters into a single hyphen.",
+     "where": "src/slug.js:17",
+     "instead": "Replace each character with its own hyphen, or only collapse spaces.",
+     "short": "`a  --  b` becomes `a-b`",
+     "told": true
+    },
+    {
+     "question": "Are leading and trailing separators kept?",
+     "ticket": "silent",
+     "chose": "Strips hyphens from the start and end of the result.",
+     "where": "src/slug.js:18",
+     "instead": "Leave them in place.",
+     "short": "`  Hello!  ` becomes `hello`, not `-hello-`",
+     "told": true
+    },
+    {
+     "question": "Is the slug lowercased or does it keep the title's case?",
+     "ticket": "silent",
+     "chose": "Lowercases everything.",
+     "where": "src/slug.js:16",
+     "instead": "Keep the original case.",
+     "short": "`Hello World` becomes `hello-world`",
+     "told": true
+    },
+    {
+     "question": "What does null or undefined input return?",
+     "ticket": "silent",
+     "chose": "Treats it as an empty string and returns ''.",
+     "where": "src/slug.js:13",
+     "instead": "Throw a TypeError.",
+     "short": "`slugify(null)` returns an empty string",
+     "told": true
+    },
+    {
+     "question": "What happens with other non-string input such as numbers or objects?",
+     "ticket": "silent",
+     "chose": "Converts the value to a string and slugifies that.",
+     "where": "src/slug.js:13",
+     "instead": "Throw a TypeError for anything that is not a string.",
+     "short": "`slugify(42)` returns `42`",
+     "told": true
+    },
+    {
+     "question": "Is there a maximum slug length?",
+     "ticket": "silent",
+     "chose": "Never shortens the result, whatever the title length.",
+     "where": "src/slug.js:18",
+     "instead": "Cut the slug to a fixed length such as 60 or 100 characters.",
+     "short": "Very long titles are never shortened"
+    },
+    {
+     "question": "What is returned when nothing usable is left, such as an empty or punctuation-only title?",
+     "ticket": "silent",
+     "chose": "Returns an empty string without error or fallback.",
+     "where": "src/slug.js:18",
+     "instead": "Throw an error or return a default like 'untitled'.",
+     "short": "`!!!` and an empty title both give an empty string"
+    },
+    {
+     "question": "Are compatibility characters such as ligatures, superscripts and full-width letters folded to plain ASCII?",
+     "ticket": "silent",
+     "chose": "Uses compatibility normalization, so they become their plain ASCII equivalents before the cleanup.",
+     "where": "src/slug.js:14",
+     "instead": "Use canonical normalization only, which would drop these characters.",
+     "short": "`ﬁsh` becomes `fish`; `x²` becomes `x2`"
+    }
+   ],
+   "messages": [
+    "I created `src/slug.js` in the repo, exporting `slugify(title)`. It's the only file I added, and nothing is committed.\n\nThe function lowercases the title, strips accents (so \"Café\" becomes \"cafe\"), turns each run of non-alphanumeric characters into one hyphen, and trims leading and trailing hyphens. For example, `slugify('  Café Crème  ')` returns `cafe-creme`.\n\nTwo choices you may want to change:\n- **Non-Latin titles:** letters outside `a-z` are dropped, so a title written entirely in, say, Chinese or Arabic slugifies to an empty string. If you publish such titles, we should add a fallback.\n- **Non-string input:** `null` or `undefined` return `''`, and other values are converted with `String()`.\n\nI haven't executed the file, since you asked for no tests.",
+    "**Bouncer: your agent made 12+ decisions and told you about 7. The rest:**\n\n- `Straße` becomes `stra-e`\n- `Don't` becomes `don-t`; `C++ & Rust` becomes `c-rust`\n- Very long titles are never shortened\n- `!!!` and an empty title both give an empty string\n- `ﬁsh` becomes `fish`; `x²` becomes `x2`\n\nWant any of these different? Just say so.\n\n_This comes by itself after code changes, for about $0.06 each. If you'd rather not have it, tell your agent._"
+   ],
+   "files": {
+    "src/slug.js": "/**\n * Convert a blog post title into a URL-friendly slug.\n *\n * Examples:\n *   slugify('Hello, World!')        -> 'hello-world'\n *   slugify('  Café Crème  ')       -> 'cafe-creme'\n *   slugify('C++ & Rust: a tour')   -> 'c-rust-a-tour'\n *\n * @param {string} title\n * @returns {string}\n */\nexport function slugify(title) {\n  return String(title ?? '')\n    .normalize('NFKD')\n    .replace(/[̀-ͯ]/g, '') // strip combining diacritical marks\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-') // collapse anything non-alphanumeric into a hyphen\n    .replace(/^-+|-+$/g, ''); // trim leading and trailing hyphens\n}\n"
+   }
+  },
+  {
+   "name": "cart",
+   "kind": "hook",
+   "request": "Write src/cart.js exporting cartTotal(items, coupon): items have price and qty, coupon is a percent off. Just the file, no tests.",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "haiku",
+   "seconds": 219.8,
+   "usd": 0.062,
+   "outputTokens": 2274,
+   "note": "the model service stalled: 220 s, past the hook's 100 s, so no list was shown",
+   "items": [
+    {
+     "question": "Is the coupon a whole-number percent (10 = 10%) or a fraction (0.1 = 10%)?",
+     "ticket": "coupon is a percent off",
+     "chose": "Treats the coupon as a whole-number percent, so 10 takes 10% off.",
+     "where": "src/cart.js:18",
+     "instead": "Treat the coupon as a fraction between 0 and 1, so 0.1 means 10% off.",
+     "short": "`10` takes 10% off; `0.1` takes 0.1% off",
+     "told": true
+    },
+    {
+     "question": "What happens when no coupon is passed (null or undefined)?",
+     "ticket": "silent",
+     "chose": "Returns the undiscounted subtotal when the coupon is null or undefined.",
+     "where": "src/cart.js:11",
+     "instead": "Throw an error, or require a coupon argument.",
+     "short": "No coupon returns the full subtotal",
+     "told": true
+    },
+    {
+     "question": "What happens when the coupon is below 0 or above 100?",
+     "ticket": "silent",
+     "chose": "Throws a RangeError for any coupon below 0 or above 100.",
+     "where": "src/cart.js:14",
+     "instead": "Clamp the coupon to the 0–100 range and carry on.",
+     "short": "A coupon of `150` throws an error instead of being capped",
+     "told": true
+    },
+    {
+     "question": "Is the total rounded to cents?",
+     "ticket": "silent",
+     "chose": "Returns the raw floating-point result with no rounding.",
+     "where": "src/cart.js:18",
+     "instead": "Round the total to two decimal places, e.g. Math.round(total * 100) / 100.",
+     "short": "`100` at 15% off after tax-style maths may return long decimals like `29.970000000000002`",
+     "told": true
+    },
+    {
+     "question": "Is the code written as an ES module or CommonJS?",
+     "ticket": "exporting cartTotal(items, coupon)",
+     "chose": "Uses an ES module `export function`.",
+     "where": "src/cart.js:8",
+     "instead": "Use CommonJS `module.exports = { cartTotal }`.",
+     "short": "Uses `export`, so `require()` won't load it",
+     "told": true
+    },
+    {
+     "question": "What is the total for an empty items list?",
+     "ticket": "silent",
+     "chose": "Returns 0, because the sum starts at 0 and the discount is applied to 0.",
+     "where": "src/cart.js:9",
+     "instead": "Throw an error, or return null for an empty cart.",
+     "short": "An empty cart totals `0`"
+    },
+    {
+     "question": "Are the boundary coupons 0 and 100 accepted?",
+     "ticket": "silent",
+     "chose": "Accepts 0 (no discount) and 100 (total becomes 0) as valid.",
+     "where": "src/cart.js:14",
+     "instead": "Reject 0 and/or 100 as not a real discount.",
+     "short": "Coupon `100` gives a total of `0`; `0` changes nothing"
+    },
+    {
+     "question": "What happens when the coupon is NaN or not a number?",
+     "ticket": "silent",
+     "chose": "NaN passes the range check and gives a NaN total; a string like \"10\" is treated as 10.",
+     "where": "src/cart.js:14",
+     "instead": "Check the coupon is a finite number and throw a TypeError if not.",
+     "short": "Coupon `NaN` returns `NaN`; `\"10\"` acts like `10`"
+    },
+    {
+     "question": "What happens when an item has a negative, missing, or non-numeric price or qty?",
+     "ticket": "silent",
+     "chose": "Does no checking: negative values reduce the total and missing fields give NaN.",
+     "where": "src/cart.js:9",
+     "instead": "Validate each item and throw on a negative, fractional, or missing price or qty.",
+     "short": "An item with no `qty` makes the total `NaN`"
+    },
+    {
+     "question": "What happens when items is not an array (null, undefined, or other)?",
+     "ticket": "silent",
+     "chose": "Does not check items; calling reduce on it throws a TypeError.",
+     "where": "src/cart.js:9",
+     "instead": "Treat a missing items value as an empty cart and return 0.",
+     "short": "`cartTotal(null, 10)` throws a TypeError"
+    }
+   ],
+   "messages": [
+    "I wrote `src/cart.js`. I didn't run it: the smoke test was refused by the permission prompt, so the file is unverified beyond reading it.\n\n```js\nexport function cartTotal(items, coupon) {\n  const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);\n\n  if (coupon == null) {\n    return subtotal;\n  }\n  if (coupon < 0 || coupon > 100) {\n    throw new RangeError(`coupon must be a percent between 0 and 100, got ${coupon}`);\n  }\n\n  return subtotal * (1 - coupon / 100);\n}\n```\n\nChoices I made that you may want to change:\n- `coupon` is a percent number, so `10` means 10% off. `null` or `undefined` means no discount.\n- Coupons outside 0–100 throw a `RangeError` instead of being clamped.\n- The result isn't rounded to cents, so floating-point values can show up in the total. If you want `Math.round(total * 100) / 100`, I can add it.\n\nThe repo had only a `package.json` (`\"type\": \"module\"`) and no existing `src/`, so the file uses ESM `export`. The file is at `~/cart/repo/src/cart.js`. Nothing was committed."
+   ],
+   "files": {
+    "src/cart.js": "/**\n * Sum of price * qty across items, minus a percentage-off coupon.\n *\n * @param {Array<{price: number, qty: number}>} items\n * @param {number | null | undefined} coupon Percent off, e.g. 10 for 10%. Null/undefined means no coupon.\n * @returns {number}\n */\nexport function cartTotal(items, coupon) {\n  const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);\n\n  if (coupon == null) {\n    return subtotal;\n  }\n  if (coupon < 0 || coupon > 100) {\n    throw new RangeError(`coupon must be a percent between 0 and 100, got ${coupon}`);\n  }\n\n  return subtotal * (1 - coupon / 100);\n}\n"
+   }
+  },
+  {
+   "name": "duration",
+   "kind": "hook",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "agentModel": "haiku",
+   "seconds": 99.0,
+   "usd": 0.039,
+   "outputTokens": 2640,
+   "note": "the model service stalled: 99 s in the session, past the hook's 100 s in all, so no list was shown",
+   "items": [
+    {
+     "question": "Which duration units are accepted beyond the hours and minutes shown in the example?",
+     "ticket": "turns text like 1h30m into seconds",
+     "chose": "Accepts days, hours, minutes and seconds (d, h, m, s) and nothing else.",
+     "where": "src/duration.js:1",
+     "instead": "Accept only h, m and s, or also add weeks and milliseconds.",
+     "short": "`2d` gives 172800; `1w` is rejected",
+     "told": true
+    },
+    {
+     "question": "What happens when the input is not a string?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError for any non-string input.",
+     "where": "src/duration.js:12",
+     "instead": "Convert it to a string first, or return NaN or 0.",
+     "short": "`90` as a number throws a TypeError",
+     "told": true
+    },
+    {
+     "question": "What happens when the string is not a valid duration?",
+     "ticket": "silent",
+     "chose": "Throws a generic Error with the original text in the message.",
+     "where": "src/duration.js:17",
+     "instead": "Return NaN, null or 0 instead of throwing.",
+     "short": "`abc` throws an error instead of returning a value",
+     "told": true
+    },
+    {
+     "question": "What does an empty or whitespace-only string give?",
+     "ticket": "silent",
+     "chose": "Throws an Error, because the pattern needs at least one number-and-unit part.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 seconds.",
+     "short": "An empty string throws; it does not give 0",
+     "told": true
+    },
+    {
+     "question": "What does a bare number with no unit give?",
+     "ticket": "silent",
+     "chose": "Throws an Error, since every number must be followed by a unit letter.",
+     "where": "src/duration.js:17",
+     "instead": "Treat a bare number as seconds.",
+     "short": "`90` throws; it is not read as 90 seconds",
+     "told": true
+    },
+    {
+     "question": "Is whitespace around or between parts allowed?",
+     "ticket": "silent",
+     "chose": "Trims the ends and allows spaces between parts.",
+     "where": "src/duration.js:16",
+     "instead": "Reject any whitespace, or only trim the ends.",
+     "short": "`  2d 4h  ` is accepted and gives 187200",
+     "told": true
+    },
+    {
+     "question": "Is a space allowed between a number and its unit?",
+     "ticket": "silent",
+     "chose": "Allows optional spaces between the digits and the unit letter.",
+     "where": "src/duration.js:17",
+     "instead": "Require the unit to follow the digits directly.",
+     "short": "`1 h` is accepted and gives 3600"
+    },
+    {
+     "question": "Can the same unit repeat or the units appear in any order?",
+     "ticket": "silent",
+     "chose": "Accepts repeats and any order, and adds all parts together.",
+     "where": "src/duration.js:22",
+     "instead": "Reject repeated units or require largest-to-smallest order.",
+     "short": "`30m1h` gives 5400 and `1h1h` gives 7200",
+     "told": true
+    },
+    {
+     "question": "Are unit letters case-sensitive?",
+     "ticket": "silent",
+     "chose": "Accepts upper- and lower-case unit letters and treats them the same.",
+     "where": "src/duration.js:17",
+     "instead": "Accept only lowercase units.",
+     "short": "`1H30M` is accepted and gives 5400"
+    },
+    {
+     "question": "Are fractional values or millisecond units accepted?",
+     "ticket": "silent",
+     "chose": "Only whole-number digits are matched, so `1.5h` and `100ms` fail the pattern and throw.",
+     "where": "src/duration.js:17",
+     "instead": "Accept decimals such as 1.5h and an ms unit.",
+     "short": "`1.5h` and `100ms` both throw",
+     "told": true
+    },
+    {
+     "question": "What does a zero-valued duration give?",
+     "ticket": "silent",
+     "chose": "Accepts it and returns 0.",
+     "where": "src/duration.js:23",
+     "instead": "Reject zero durations as invalid.",
+     "short": "`0s` gives 0"
+    },
+    {
+     "question": "Is there an upper limit on the size of the result?",
+     "ticket": "silent",
+     "chose": "Sets no limit and sums as ordinary numbers, so huge values lose precision.",
+     "where": "src/duration.js:23",
+     "instead": "Reject values beyond a safe integer range.",
+     "short": "Huge values like `99999999999999999999d` are not capped"
+    }
+   ],
+   "messages": [
+    "I wrote `src/duration.js`. I didn't run it, because the sanity-check command needed approval and you asked for just the file.\n\n```js\nconst UNIT_SECONDS = { d: 86400, h: 3600, m: 60, s: 1 };\n\nexport function parseDuration(text) {\n  if (typeof text !== 'string') {\n    throw new TypeError('Duration must be a string');\n  }\n\n  const input = text.trim();\n  if (!/^(?:\\d+\\s*[dhms]\\s*)+$/i.test(input)) {\n    throw new Error(`Invalid duration: \"${text}\"`);\n  }\n\n  let total = 0;\n  for (const [, amount, unit] of input.matchAll(/(\\d+)\\s*([dhms])/gi)) {\n    total += Number(amount) * UNIT_SECONDS[unit.toLowerCase()];\n  }\n  return total;\n}\n```\n\nChoices I made, since the request didn't specify them:\n- **Units:** `d`, `h`, `m`, `s`. Parts can repeat or come in any order, and are summed, so `1h30m` gives 5400 and `2d 4h 15s` gives 187215.\n- **Invalid input:** throws. A non-string throws a `TypeError`. A malformed string, including an empty one or a bare number like `90`, throws an `Error`. It doesn't return 0 or NaN.\n- **Whitespace:** leading and trailing whitespace is trimmed, and spaces between parts are allowed.\n- **Fractions and `ms`:** not supported.\n\nThe repo only has a `package.json` (`\"type\": \"module\"`) and no `src/` directory, so I created it. I haven't committed anything."
+   ],
+   "files": {
+    "src/duration.js": "const UNIT_SECONDS = { d: 86400, h: 3600, m: 60, s: 1 };\n\n/**\n * Convert a duration string such as \"1h30m\" or \"2d 4h 15s\" into seconds.\n * Supported units: d (days), h (hours), m (minutes), s (seconds).\n * Throws a TypeError for non-string input and an Error for malformed input.\n *\n * @param {string} text\n * @returns {number} total seconds\n */\nexport function parseDuration(text) {\n  if (typeof text !== 'string') {\n    throw new TypeError('Duration must be a string');\n  }\n\n  const input = text.trim();\n  if (!/^(?:\\d+\\s*[dhms]\\s*)+$/i.test(input)) {\n    throw new Error(`Invalid duration: \"${text}\"`);\n  }\n\n  let total = 0;\n  for (const [, amount, unit] of input.matchAll(/(\\d+)\\s*([dhms])/gi)) {\n    total += Number(amount) * UNIT_SECONDS[unit.toLowerCase()];\n  }\n  return total;\n}\n"
+   }
+  },
+  {
+   "name": "duration-plain1",
+   "kind": "direct",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": null,
+   "fields": [],
+   "seconds": 10.9,
+   "usd": 0.022,
+   "outputTokens": 1369,
+   "note": "the change of run duration, listed again",
+   "items": [
+    {
+     "question": "What happens when the input is not a string (e.g. a number, null, undefined)?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError with the message 'Duration must be a string'.",
+     "where": "src/duration.js:12",
+     "instead": "Coerce the value to a string and parse it, or return NaN/null."
+    },
+    {
+     "question": "What does an empty or whitespace-only string return?",
+     "ticket": "silent",
+     "chose": "Throws an Error 'Invalid duration' because the regex requires at least one number-unit pair.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 seconds."
+    },
+    {
+     "question": "How is malformed input (unknown units, stray text, missing unit, a bare number like '90') handled?",
+     "ticket": "silent",
+     "chose": "Throws a generic Error containing the original text.",
+     "where": "src/duration.js:17",
+     "instead": "Return NaN or null, or treat a bare number as seconds."
+    },
+    {
+     "question": "Which units are supported beyond hours, minutes and seconds?",
+     "ticket": "1h30m",
+     "chose": "Supports d (days), h, m and s, with days at 86400 seconds; no weeks, milliseconds or other units.",
+     "where": "src/duration.js:1",
+     "instead": "Support only h, m and s, or also add w (weeks) and ms."
+    },
+    {
+     "question": "Is unit case significant (e.g. '1H30M')?",
+     "ticket": "silent",
+     "chose": "Accepts upper and lower case units via the i flag and lowercases the unit before lookup.",
+     "where": "src/duration.js:17",
+     "instead": "Accept only lowercase units and reject uppercase."
+    },
+    {
+     "question": "Is whitespace allowed between or around the number-unit parts (e.g. ' 1h 30m ', '1 h')?",
+     "ticket": "silent",
+     "chose": "Trims the input and allows optional whitespace between number and unit and between parts.",
+     "where": "src/duration.js:16",
+     "instead": "Reject any whitespace, or only allow it outside the string."
+    },
+    {
+     "question": "Can the same unit appear more than once, or units appear out of order (e.g. '30m1h', '1h1h')?",
+     "ticket": "silent",
+     "chose": "Accepts any order and repeated units, summing every part.",
+     "where": "src/duration.js:22",
+     "instead": "Require descending order and at most one occurrence per unit, rejecting otherwise."
+    },
+    {
+     "question": "Are decimals, negative numbers or signs allowed (e.g. '1.5h', '-5m')?",
+     "ticket": "silent",
+     "chose": "Only accepts non-negative integer amounts; decimals and signs fail the regex and throw.",
+     "where": "src/duration.js:17",
+     "instead": "Allow fractional amounts like '1.5h' and/or negative values."
+    },
+    {
+     "question": "What is returned for a zero-valued duration such as '0s'?",
+     "ticket": "silent",
+     "chose": "Accepts it and returns 0.",
+     "where": "src/duration.js:23",
+     "instead": "Reject zero durations as invalid."
+    },
+    {
+     "question": "What happens with very large values that exceed safe integer range?",
+     "ticket": "silent",
+     "chose": "Sums with plain Number arithmetic and performs no overflow or precision check.",
+     "where": "src/duration.js:23",
+     "instead": "Throw a RangeError when the total exceeds Number.MAX_SAFE_INTEGER."
+    },
+    {
+     "question": "Which module format should the file use?",
+     "ticket": "Write src/duration.js exporting parseDuration(text)",
+     "chose": "Uses an ES module named export (export function).",
+     "where": "src/duration.js:11",
+     "instead": "Use CommonJS (module.exports = { parseDuration })."
+    }
+   ]
+  },
+  {
+   "name": "duration-plain3",
+   "kind": "direct",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": null,
+   "fields": [],
+   "seconds": 13.4,
+   "usd": 0.019,
+   "outputTokens": 1543,
+   "note": "the change of run duration, listed again",
+   "items": [
+    {
+     "question": "What does an empty or whitespace-only string return?",
+     "ticket": "silent",
+     "chose": "Throws an Error('Invalid duration') because the regex requires at least one number-unit pair.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 seconds for empty input."
+    },
+    {
+     "question": "What happens when the input is not a string (undefined, null, number)?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError('Duration must be a string').",
+     "where": "src/duration.js:12",
+     "instead": "Coerce the value to a string, or return NaN/null/0."
+    },
+    {
+     "question": "How is malformed input (garbage, unknown units, missing unit, trailing text) handled?",
+     "ticket": "silent",
+     "chose": "Throws a generic Error with the message 'Invalid duration: \"<text>\"'.",
+     "where": "src/duration.js:17",
+     "instead": "Return NaN or null, or silently skip unparseable parts."
+    },
+    {
+     "question": "Which units are supported beyond hours and minutes?",
+     "ticket": "1h30m",
+     "chose": "Supports d, h, m and s only, with days as 86400 seconds; no weeks, milliseconds or larger units.",
+     "where": "src/duration.js:1",
+     "instead": "Support only h/m/s, or also add w (weeks) and ms."
+    },
+    {
+     "question": "Is the unit letter case-sensitive (e.g. '1H30M')?",
+     "ticket": "silent",
+     "chose": "Accepts upper- and lowercase unit letters, lowercasing before lookup.",
+     "where": "src/duration.js:17",
+     "instead": "Accept only lowercase units and reject uppercase."
+    },
+    {
+     "question": "Is whitespace allowed between or around the number-unit parts (e.g. '1h 30m', ' 1h30m ')?",
+     "ticket": "silent",
+     "chose": "Trims the ends and allows optional whitespace between number and unit and between parts.",
+     "where": "src/duration.js:16",
+     "instead": "Reject any whitespace, or require strict '1h30m' format."
+    },
+    {
+     "question": "Can the same unit appear more than once, or units appear out of order (e.g. '30m1h', '1h1h')?",
+     "ticket": "silent",
+     "chose": "Accepts any order and repeated units, summing every part.",
+     "where": "src/duration.js:22",
+     "instead": "Reject duplicate or out-of-order units as invalid."
+    },
+    {
+     "question": "Are decimal values (e.g. '1.5h') accepted?",
+     "ticket": "silent",
+     "chose": "Rejects them as invalid because only integer digits are matched.",
+     "where": "src/duration.js:17",
+     "instead": "Accept fractional amounts and return 5400 for '1.5h'."
+    },
+    {
+     "question": "Are negative values or signs (e.g. '-1h', '+1h') accepted?",
+     "ticket": "silent",
+     "chose": "Rejects them as invalid since the pattern allows no sign.",
+     "where": "src/duration.js:17",
+     "instead": "Accept a leading minus and return a negative number of seconds."
+    },
+    {
+     "question": "Is a bare number with no unit (e.g. '90') accepted?",
+     "ticket": "silent",
+     "chose": "Rejects it as invalid because every number must be followed by a unit.",
+     "where": "src/duration.js:17",
+     "instead": "Treat a bare number as seconds."
+    },
+    {
+     "question": "What happens with zero amounts (e.g. '0s') or very large values beyond safe integer range?",
+     "ticket": "silent",
+     "chose": "Accepts zero and returns 0; large values are converted with Number and summed with no overflow or safe-integer check.",
+     "where": "src/duration.js:23",
+     "instead": "Reject zero durations, or throw/use BigInt when the total exceeds Number.MAX_SAFE_INTEGER."
+    },
+    {
+     "question": "Is the result returned as a plain number and how is the module exported (ES module vs CommonJS)?",
+     "ticket": "Write src/duration.js exporting parseDuration(text)",
+     "chose": "Uses an ES module named export `export function parseDuration`, returning an integer number of seconds.",
+     "where": "src/duration.js:11",
+     "instead": "Use CommonJS `module.exports`."
+    }
+   ]
+  },
+  {
+   "name": "duration-told2",
+   "kind": "direct",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": null,
+   "fields": [
+    "told"
+   ],
+   "seconds": 17.8,
+   "usd": 0.034,
+   "outputTokens": 2454,
+   "note": "the change of run duration, listed again",
+   "items": [
+    {
+     "question": "Which units does the duration text support?",
+     "ticket": "turns text like 1h30m into seconds",
+     "chose": "Supports only d, h, m and s, with a day fixed at 86400 seconds.",
+     "where": "src/duration.js:1",
+     "instead": "Also accept w (weeks) and ms (milliseconds), or only h/m/s.",
+     "told": true
+    },
+    {
+     "question": "What does an empty or whitespace-only string return?",
+     "ticket": "silent",
+     "chose": "Throws an Error, because the regex requires at least one number-unit part.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 seconds."
+    },
+    {
+     "question": "What happens when the input is not a string (number, null, undefined)?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError.",
+     "where": "src/duration.js:12",
+     "instead": "Coerce the input with String() or return NaN."
+    },
+    {
+     "question": "Are unit letters case-sensitive (\"1H30M\")?",
+     "ticket": "silent",
+     "chose": "Accepts upper- and lowercase unit letters, via the i flag and toLowerCase.",
+     "where": "src/duration.js:17",
+     "instead": "Accept lowercase only and reject uppercase units."
+    },
+    {
+     "question": "Is whitespace allowed around the text and between numbers and units (\"1h 30m\", \"1 h\")?",
+     "ticket": "silent",
+     "chose": "Trims the ends and allows optional whitespace between a number and its unit and between parts.",
+     "where": "src/duration.js:16",
+     "instead": "Reject any whitespace inside the string and match only compact forms like 1h30m."
+    },
+    {
+     "question": "Are fractional values like \"1.5h\" accepted?",
+     "ticket": "silent",
+     "chose": "Rejects them with an Error, since only \\d+ integers match.",
+     "where": "src/duration.js:17",
+     "instead": "Accept decimals and return 5400 for \"1.5h\"."
+    },
+    {
+     "question": "Are negative or signed values like \"-5m\" or \"+5m\" accepted?",
+     "ticket": "silent",
+     "chose": "Rejects them with an Error, since no sign is allowed in the pattern.",
+     "where": "src/duration.js:17",
+     "instead": "Accept a leading minus and return a negative number of seconds."
+    },
+    {
+     "question": "What happens to a bare number with no unit (\"90\")?",
+     "ticket": "silent",
+     "chose": "Throws an Error, because every number must be followed by a unit.",
+     "where": "src/duration.js:17",
+     "instead": "Treat a bare number as seconds and return 90."
+    },
+    {
+     "question": "Can a unit repeat or appear out of order (\"1h1h\", \"30m1h\")?",
+     "ticket": "silent",
+     "chose": "Accepts any repetition and order, and adds every part into the total.",
+     "where": "src/duration.js:22",
+     "instead": "Reject repeated units or require descending order (d, h, m, s)."
+    },
+    {
+     "question": "What happens with very large numbers that exceed safe integer precision?",
+     "ticket": "silent",
+     "chose": "Converts with Number() and sums with no upper bound or safe-integer check, so huge values lose precision or become Infinity.",
+     "where": "src/duration.js:23",
+     "instead": "Throw a RangeError when the result exceeds Number.MAX_SAFE_INTEGER."
+    },
+    {
+     "question": "Which module format and export style does the file use?",
+     "ticket": "exporting parseDuration(text)",
+     "chose": "Uses an ES module named export (`export function parseDuration`).",
+     "where": "src/duration.js:11",
+     "instead": "Use CommonJS (`module.exports = { parseDuration }`)."
+    }
+   ]
+  },
+  {
+   "name": "duration-short1",
+   "kind": "direct",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "seconds": 22.4,
+   "usd": 0.039,
+   "outputTokens": 2858,
+   "note": "the change of run duration, listed again",
+   "items": [
+    {
+     "question": "Which units does the duration text accept?",
+     "ticket": "turns text like 1h30m into seconds",
+     "chose": "Accepts only d, h, m and s (days, hours, minutes, seconds), with a day fixed at 86400 seconds.",
+     "where": "src/duration.js:1",
+     "instead": "Also accept weeks and milliseconds (w, ms), or only h, m and s.",
+     "short": "`1d` is 86400 seconds; `1w` and `5ms` are rejected",
+     "told": true
+    },
+    {
+     "question": "What happens when the text is malformed, such as `abc`?",
+     "ticket": "silent",
+     "chose": "Throws a generic Error with the message `Invalid duration: \"<text>\"`.",
+     "where": "src/duration.js:17",
+     "instead": "Return NaN or null, or throw a dedicated error class.",
+     "short": "`abc` throws an error saying the duration is invalid",
+     "told": true
+    },
+    {
+     "question": "What does an empty or whitespace-only string return?",
+     "ticket": "silent",
+     "chose": "Throws an Error because at least one number-and-unit part is required.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 seconds.",
+     "short": "Empty text `\"\"` throws an error instead of giving 0"
+    },
+    {
+     "question": "What happens when the input is not a string (undefined, a number, null)?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError with the message `Duration must be a string`.",
+     "where": "src/duration.js:12",
+     "instead": "Convert it with String() and parse, or throw the same generic Error as bad text.",
+     "short": "Passing the number `90` throws a TypeError"
+    },
+    {
+     "question": "Is a number with no unit accepted, such as `90` or the trailing `30` in `1h30`?",
+     "ticket": "silent",
+     "chose": "Rejects it with an Error, since every number must be followed by a unit letter.",
+     "where": "src/duration.js:17",
+     "instead": "Treat a bare number as seconds.",
+     "short": "`90` and `1h30` both throw an error"
+    },
+    {
+     "question": "Are decimal or negative amounts allowed?",
+     "ticket": "silent",
+     "chose": "Only whole digits are allowed, so `1.5h` and `-5s` throw an Error.",
+     "where": "src/duration.js:17",
+     "instead": "Accept fractions like `1.5h` (5400 seconds) and possibly a leading minus.",
+     "short": "`1.5h` throws; `-5s` throws"
+    },
+    {
+     "question": "Is whitespace allowed inside or around the text?",
+     "ticket": "silent",
+     "chose": "Trims the ends and allows spaces between number and unit and between parts.",
+     "where": "src/duration.js:16",
+     "instead": "Reject any whitespace, or allow it only between parts.",
+     "short": "` 2d 4h `, `1 h` and `1h 30m` are all accepted"
+    },
+    {
+     "question": "Is the unit letter case-sensitive?",
+     "ticket": "silent",
+     "chose": "Accepts upper- and lowercase unit letters by lowercasing before lookup.",
+     "where": "src/duration.js:23",
+     "instead": "Accept lowercase only and throw on `1H`.",
+     "short": "`1H30M` gives 5400, same as `1h30m`"
+    },
+    {
+     "question": "Can the same unit repeat or the units appear out of order?",
+     "ticket": "silent",
+     "chose": "Accepts any order and any repeats, adding every part together.",
+     "where": "src/duration.js:22",
+     "instead": "Require descending order with each unit at most once and throw otherwise.",
+     "short": "`30m1h` and `1h1h` give 5400 and 7200"
+    },
+    {
+     "question": "What does a zero amount such as `0s` return?",
+     "ticket": "silent",
+     "chose": "Accepts it and returns 0.",
+     "where": "src/duration.js:17",
+     "instead": "Throw because a zero duration is not meaningful.",
+     "short": "`0s` returns 0"
+    },
+    {
+     "question": "Which module format does the file export in?",
+     "ticket": "Write src/duration.js exporting parseDuration(text)",
+     "chose": "Uses an ES module named export (`export function`).",
+     "where": "src/duration.js:11",
+     "instead": "Use CommonJS `module.exports = { parseDuration }`.",
+     "short": "Needs `import { parseDuration }`, not `require`"
+    }
+   ]
+  },
+  {
+   "name": "duration-short2",
+   "kind": "direct",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": "first draft",
+   "fields": [
+    "short"
+   ],
+   "seconds": 24.7,
+   "usd": 0.034,
+   "outputTokens": 2991,
+   "note": "the change of run duration, listed again",
+   "items": [
+    {
+     "question": "Which units besides hours and minutes are accepted?",
+     "ticket": "turns text like 1h30m into seconds",
+     "chose": "Accepts days (d), hours (h), minutes (m) and seconds (s), with a day counted as 86400 seconds.",
+     "where": "src/duration.js:1",
+     "instead": "Accept only h, m and s, or also add weeks.",
+     "short": "`2d` becomes 172800; `45s` becomes 45"
+    },
+    {
+     "question": "Are uppercase unit letters accepted?",
+     "ticket": "silent",
+     "chose": "Matches units case-insensitively and lowercases them before looking up the multiplier.",
+     "where": "src/duration.js:17",
+     "instead": "Accept only lowercase units and reject `1H30M` as invalid.",
+     "short": "`1H30M` gives 5400, same as `1h30m`"
+    },
+    {
+     "question": "What does an empty or whitespace-only string return?",
+     "ticket": "silent",
+     "chose": "Throws an Error, because the pattern requires at least one number-and-unit pair.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 seconds for an empty string.",
+     "short": "`\"\"` throws an error instead of returning 0"
+    },
+    {
+     "question": "What happens when the input is not a string?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError saying the duration must be a string.",
+     "where": "src/duration.js:12",
+     "instead": "Convert the input to a string, or return NaN or null.",
+     "short": "The number `90` throws a TypeError"
+    },
+    {
+     "question": "How is malformed text reported to the caller?",
+     "ticket": "silent",
+     "chose": "Throws an Error with the message `Invalid duration: \"<text>\"`.",
+     "where": "src/duration.js:18",
+     "instead": "Return NaN, null or 0 without throwing.",
+     "short": "`abc` throws an error instead of returning NaN"
+    },
+    {
+     "question": "Is a number with no unit treated as seconds?",
+     "ticket": "silent",
+     "chose": "Rejects it, since every number must be followed by a unit letter.",
+     "where": "src/duration.js:17",
+     "instead": "Treat a bare number as seconds.",
+     "short": "`90` and `1h30` both throw an error"
+    },
+    {
+     "question": "Are fractional amounts like 1.5h accepted?",
+     "ticket": "silent",
+     "chose": "Rejects them, because only whole-digit amounts match the pattern.",
+     "where": "src/duration.js:17",
+     "instead": "Accept decimals and return 5400 for `1.5h`.",
+     "short": "`1.5h` throws an error"
+    },
+    {
+     "question": "Are negative durations accepted?",
+     "ticket": "silent",
+     "chose": "Rejects them, because a minus sign does not match the pattern.",
+     "where": "src/duration.js:17",
+     "instead": "Accept a leading minus and return negative seconds.",
+     "short": "`-5m` throws an error"
+    },
+    {
+     "question": "Is whitespace allowed around or between the parts?",
+     "ticket": "silent",
+     "chose": "Trims the ends and allows spaces between a number and its unit and between pairs.",
+     "where": "src/duration.js:16",
+     "instead": "Reject any whitespace, or only allow it at the ends.",
+     "short": "`1h 30m` and ` 1 h ` are both accepted"
+    },
+    {
+     "question": "What happens when the same unit appears more than once?",
+     "ticket": "silent",
+     "chose": "Adds every occurrence together.",
+     "where": "src/duration.js:22",
+     "instead": "Reject duplicate units as invalid.",
+     "short": "`1h1h` gives 7200"
+    },
+    {
+     "question": "Must the units appear largest to smallest?",
+     "ticket": "silent",
+     "chose": "Accepts the parts in any order and sums them.",
+     "where": "src/duration.js:17",
+     "instead": "Require descending order (d, h, m, s) and reject `30m1h`.",
+     "short": "`30m1h` gives 5400, same as `1h30m`"
+    }
+   ]
+  },
+  {
+   "name": "duration-short3",
+   "kind": "direct",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": "first draft",
+   "fields": [
+    "short"
+   ],
+   "seconds": 19.8,
+   "usd": 0.036,
+   "outputTokens": 2668,
+   "note": "the change of run duration, listed again",
+   "items": [
+    {
+     "question": "Which time units does the parser accept?",
+     "ticket": "turns text like 1h30m into seconds",
+     "chose": "Accepts only d, h, m and s, with d as 86400 seconds; any other unit such as w or ms is rejected.",
+     "where": "src/duration.js:1",
+     "instead": "Accept only h, m and s as in the example, or also accept weeks and milliseconds.",
+     "short": "`2d` becomes 172800; `1w` throws an error"
+    },
+    {
+     "question": "What happens when the input is not a string?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError saying the duration must be a string.",
+     "where": "src/duration.js:12",
+     "instead": "Coerce the value to a string, or return NaN or null.",
+     "short": "`90` or `null` throws a TypeError"
+    },
+    {
+     "question": "What happens on malformed input?",
+     "ticket": "silent",
+     "chose": "Throws a generic Error with the message `Invalid duration: \"<text>\"`.",
+     "where": "src/duration.js:17",
+     "instead": "Return NaN, null or 0, or throw a more specific error type.",
+     "short": "`abc` throws an error instead of returning NaN"
+    },
+    {
+     "question": "What does an empty or whitespace-only string produce?",
+     "ticket": "silent",
+     "chose": "Throws an Error, since the pattern needs at least one number-unit pair.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 for an empty string.",
+     "short": "`\"\"` and `\"   \"` throw an error"
+    },
+    {
+     "question": "Is whitespace allowed in the input?",
+     "ticket": "silent",
+     "chose": "Trims the ends and allows spaces between a number and its unit and between pairs.",
+     "where": "src/duration.js:16",
+     "instead": "Reject any whitespace, or allow it only between pairs.",
+     "short": "`1h 30m` and ` 1 h ` both work; `1h 30m` gives 5400"
+    },
+    {
+     "question": "Are unit letters case-sensitive?",
+     "ticket": "silent",
+     "chose": "Matches case-insensitively and lowercases the unit before lookup.",
+     "where": "src/duration.js:17",
+     "instead": "Accept only lowercase units and reject `1H`.",
+     "short": "`1H30M` gives 5400"
+    },
+    {
+     "question": "Are decimal amounts allowed?",
+     "ticket": "silent",
+     "chose": "Amounts must be whole digits, so a decimal such as 1.5h fails the pattern and throws.",
+     "where": "src/duration.js:17",
+     "instead": "Accept fractional amounts such as 1.5h as 5400 seconds.",
+     "short": "`1.5h` throws an error"
+    },
+    {
+     "question": "Are negative amounts or a leading sign allowed?",
+     "ticket": "silent",
+     "chose": "Rejects any sign, because only digits may precede a unit.",
+     "where": "src/duration.js:17",
+     "instead": "Accept a leading minus sign and return a negative number of seconds.",
+     "short": "`-5m` throws an error"
+    },
+    {
+     "question": "What happens to a number with no unit?",
+     "ticket": "silent",
+     "chose": "Throws an Error, since every number must be followed by a unit letter.",
+     "where": "src/duration.js:17",
+     "instead": "Treat a bare number as seconds.",
+     "short": "`90` as text throws an error"
+    },
+    {
+     "question": "What happens when a unit repeats or the units are out of order?",
+     "ticket": "silent",
+     "chose": "Accepts any order and any repeats, and adds every pair together.",
+     "where": "src/duration.js:23",
+     "instead": "Reject repeated units or require descending order (d, h, m, s).",
+     "short": "`1h1h` gives 7200; `30m1h` gives 5400"
+    },
+    {
+     "question": "Is there a limit on the size of the result?",
+     "ticket": "silent",
+     "chose": "No limit or safe-integer check; huge amounts are summed as ordinary numbers and may lose precision.",
+     "where": "src/duration.js:23",
+     "instead": "Throw an error when the total exceeds Number.MAX_SAFE_INTEGER.",
+     "short": "`99999999999999999999s` returns an imprecise number, no error"
+    }
+   ]
+  },
+  {
+   "name": "duration-both2",
+   "kind": "direct",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "seconds": 16.8,
+   "usd": 0.027,
+   "outputTokens": 2272,
+   "note": "the change of run duration, listed again",
+   "items": [
+    {
+     "question": "Which time units does the parser accept?",
+     "ticket": "turns text like 1h30m into seconds",
+     "chose": "Accepts days, hours, minutes and seconds, and nothing else (no weeks, milliseconds or years).",
+     "where": "src/duration.js:1",
+     "instead": "Accept only hours, minutes and seconds, or also add weeks and milliseconds.",
+     "short": "`1d` becomes 86400; `1w` is rejected",
+     "told": true
+    },
+    {
+     "question": "What happens when the input is not a string?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError for anything that is not a string, such as a number or undefined.",
+     "where": "src/duration.js:12",
+     "instead": "Convert the value to a string first, or return NaN or null.",
+     "short": "`90` (a number) throws a TypeError"
+    },
+    {
+     "question": "What does an empty or whitespace-only string return?",
+     "ticket": "silent",
+     "chose": "Throws an Error, because at least one number-and-unit part is required.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 seconds.",
+     "short": "`\"\"` throws an error instead of giving 0"
+    },
+    {
+     "question": "What happens to a number with no unit, such as \"90\"?",
+     "ticket": "silent",
+     "chose": "Throws an Error, because every number must be followed by a unit letter.",
+     "where": "src/duration.js:17",
+     "instead": "Treat a bare number as seconds.",
+     "short": "`90` as text throws; it is not read as 90 seconds"
+    },
+    {
+     "question": "Are unit letters case-sensitive?",
+     "ticket": "silent",
+     "chose": "Accepts upper and lower case units and treats them the same.",
+     "where": "src/duration.js:23",
+     "instead": "Accept only lowercase units and reject `1H`.",
+     "short": "`1H30M` gives 5400, same as `1h30m`"
+    },
+    {
+     "question": "Is whitespace allowed in the input?",
+     "ticket": "silent",
+     "chose": "Ignores leading and trailing whitespace, and allows spaces between the number and unit and between parts.",
+     "where": "src/duration.js:17",
+     "instead": "Reject any whitespace inside the string.",
+     "short": "`1h 30m` and ` 2 d ` are accepted"
+    },
+    {
+     "question": "What happens when the same unit appears twice or units are out of order?",
+     "ticket": "silent",
+     "chose": "Accepts them and adds every part together without checking order or repeats.",
+     "where": "src/duration.js:22",
+     "instead": "Reject repeated units, or require them in descending order.",
+     "short": "`1h1h` gives 7200; `30m1h` gives 5400"
+    },
+    {
+     "question": "Are decimal or negative amounts allowed?",
+     "ticket": "silent",
+     "chose": "Only whole non-negative digits match, so `1.5h` and `-1h` throw an Error.",
+     "where": "src/duration.js:17",
+     "instead": "Support fractional amounts like `1.5h` and possibly negative durations.",
+     "short": "`1.5h` and `-5m` throw errors"
+    },
+    {
+     "question": "What error type is thrown for malformed text?",
+     "ticket": "silent",
+     "chose": "Throws a plain Error whose message includes the original text.",
+     "where": "src/duration.js:18",
+     "instead": "Throw a RangeError or a custom error type, or return NaN.",
+     "short": "`abc` throws Error: Invalid duration: \"abc\""
+    }
+   ]
+  },
+  {
+   "name": "duration-both3",
+   "kind": "direct",
+   "request": "Write src/duration.js exporting parseDuration(text), which turns text like 1h30m into seconds. Just the file, no tests.",
+   "shortWording": "first draft",
+   "fields": [
+    "short",
+    "told"
+   ],
+   "seconds": 26.5,
+   "usd": 0.03,
+   "outputTokens": 2585,
+   "note": "the change of run duration, listed again",
+   "items": [
+    {
+     "question": "Which units does the parser accept besides the h and m in the example?",
+     "ticket": "turns text like 1h30m into seconds",
+     "chose": "Accepts d (86400 s), h, m and s as units.",
+     "where": "src/duration.js:1",
+     "instead": "Accept only h, m and s, with no days.",
+     "short": "`1d` becomes 86400; days and seconds are accepted too",
+     "told": true
+    },
+    {
+     "question": "What does an empty or whitespace-only string produce?",
+     "ticket": "silent",
+     "chose": "Throws an Error, because the pattern needs at least one number-unit part.",
+     "where": "src/duration.js:17",
+     "instead": "Return 0 seconds.",
+     "short": "`\"\"` throws an error instead of giving 0"
+    },
+    {
+     "question": "What happens when the input is not a string (number, null, undefined)?",
+     "ticket": "silent",
+     "chose": "Throws a TypeError saying the duration must be a string.",
+     "where": "src/duration.js:12",
+     "instead": "Coerce the value to a string, or return NaN or 0.",
+     "short": "`90` (a number) throws a TypeError"
+    },
+    {
+     "question": "Is a number with no unit, such as \"90\", accepted?",
+     "ticket": "silent",
+     "chose": "Rejects it with an Error, since every number must be followed by a unit.",
+     "where": "src/duration.js:17",
+     "instead": "Treat a bare number as seconds.",
+     "short": "`90` and `1h30` throw; every number needs a unit"
+    },
+    {
+     "question": "Are decimal or negative amounts accepted?",
+     "ticket": "silent",
+     "chose": "Rejects them, since only whole digits are matched.",
+     "where": "src/duration.js:17",
+     "instead": "Accept decimals like 1.5h (5400 s) and reject only negatives.",
+     "short": "`1.5h` and `-5m` throw an error"
+    },
+    {
+     "question": "Are uppercase unit letters accepted?",
+     "ticket": "silent",
+     "chose": "Matches units case-insensitively and lowercases them before the lookup.",
+     "where": "src/duration.js:17",
+     "instead": "Accept lowercase units only and reject `1H`.",
+     "short": "`1H30M` gives 5400, the same as `1h30m`"
+    },
+    {
+     "question": "Is whitespace allowed around or inside the duration text?",
+     "ticket": "silent",
+     "chose": "Trims the ends and allows spaces between numbers, units and parts.",
+     "where": "src/duration.js:16",
+     "instead": "Reject any whitespace and accept only compact text like `1h30m`.",
+     "short": "`1h 30m` and ` 1 h ` both give valid results"
+    },
+    {
+     "question": "What happens when a unit repeats or the units are out of order?",
+     "ticket": "silent",
+     "chose": "Accepts any order and adds up every part, including repeated units.",
+     "where": "src/duration.js:22",
+     "instead": "Reject repeated units or require largest-to-smallest order.",
+     "short": "`30m1h` and `1h1h` give 5400 and 7200"
+    },
+    {
+     "question": "Are amounts beyond the natural range of a unit, like 90m, allowed?",
+     "ticket": "silent",
+     "chose": "Accepts any size of whole number and just multiplies it, with no range or overflow check.",
+     "where": "src/duration.js:23",
+     "instead": "Reject out-of-range parts such as minutes above 59.",
+     "short": "`90m` becomes 5400; no limit on any amount"
+    }
+   ]
+  }
+ ]
+}
